@@ -1,223 +1,412 @@
-"""Salamanca Cita Monitor AI - local TIE fingerprint appointment assistant.
-Runs a VISIBLE browser so you solve CAPTCHAs yourself. It never bypasses CAPTCHA,
-queues or authentication, and never submits the final step without your approval.
-The NIE is kept in memory only: never stored on disk, never logged, never sent anywhere."""
-import os, queue, smtplib, sqlite3, threading, time
-from datetime import datetime
-from email.message import EmailMessage
+import os
+import re
+import secrets
+import time
+from collections import defaultdict, deque
+from functools import wraps
+from typing import Any, Callable, Dict
+
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, make_response, request, send_from_directory, session
+
+from database import get_connection, init_db, utc_now_iso
+from services.appointment_monitor import (
+    OFFICIAL_PORTAL_URL,
+    get_setting,
+    log_activity,
+    monitor_worker,
+    run_single_check,
+    set_setting,
+)
+from services.email_service import (
+    get_smtp_config,
+    send_booking_confirmation_notification,
+    send_test_email,
+)
 
 load_dotenv()
-BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(BASE, "cita.db")
-URL = "https://sede.administracionespublicas.gob.es/icpplus/index.html"
-PROVINCE = "Salamanca"
-PROCEDURE_KEY = "TOMA DE HUELLAS"
-NOTIFY = os.getenv("NOTIFY_EMAIL", "elalaouifarouk794@gmail.com")
-INTERVAL = max(5, int(os.getenv("CHECK_INTERVAL_MIN", "10"))) * 60
 
-app = Flask(__name__)
-lock = threading.Lock()
-tasks: "queue.Queue[str]" = queue.Queue()
-state = {"bot": "OFFLINE", "availability": "UNKNOWN", "last_check": None, "booking": "IDLE",
-         "email": "NOT SENT", "monitoring": False, "message": "", "summary": None}
-secret = {"nie": None}          # memory only
-confirm_flag = threading.Event()
-ctx = {"page": None}
+app = Flask(__name__, static_folder=".", static_url_path="")
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("FLASK_ENV", "production").lower() == "production"
+
+init_db()
+
+# Simple in-memory per-IP rate limiter
+_RATE_BUCKETS: Dict[str, deque] = defaultdict(deque)
 
 
-# ---------- database ----------
-def db():
-    c = sqlite3.connect(DB); c.row_factory = sqlite3.Row; return c
-
-def init_db():
-    with db() as c:
-        c.execute("CREATE TABLE IF NOT EXISTS profile(id INTEGER PRIMARY KEY CHECK(id=1), name TEXT, nationality TEXT, province TEXT, status TEXT, procedure TEXT)")
-        c.execute("CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, ts TEXT, availability TEXT, booking TEXT, reference TEXT, detail TEXT)")
-        c.execute("CREATE TABLE IF NOT EXISTS notifications(id INTEGER PRIMARY KEY, ts TEXT, kind TEXT, ok INTEGER)")
-
-def log_history(availability, booking, ref="", detail=""):
-    with db() as c:
-        c.execute("INSERT INTO history(ts,availability,booking,reference,detail) VALUES(?,?,?,?,?)",
-                  (datetime.now().isoformat(timespec="seconds"), availability, booking, ref, detail))
-
-def get_profile():
-    with db() as c:
-        r = c.execute("SELECT * FROM profile WHERE id=1").fetchone()
-    return dict(r) if r else None
+def _client_ip() -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.remote_addr or "unknown"
 
 
-# ---------- email ----------
-def notify(kind, subject, body):
-    ok = 0
-    try:
-        msg = EmailMessage(); msg["Subject"] = f"[Cita Monitor] {subject}"
-        msg["From"] = os.environ["SMTP_USER"]; msg["To"] = NOTIFY; msg.set_content(body)
-        with smtplib.SMTP(os.environ["SMTP_HOST"], int(os.getenv("SMTP_PORT", "587")), timeout=20) as s:
-            s.starttls(); s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"]); s.send_message(msg)
-        ok = 1
-    except Exception as e:  # never log personal data
-        state["message"] = f"Email failed: {type(e).__name__}"
-    state["email"] = "SENT" if ok else "FAILED"
-    with db() as c:
-        c.execute("INSERT INTO notifications(ts,kind,ok) VALUES(?,?,?)", (datetime.now().isoformat(timespec="seconds"), kind, ok))
+def rate_limited(func: Callable) -> Callable:
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        window = int(os.environ.get("RATE_LIMIT_WINDOW_SECONDS", "60"))
+        limit = int(os.environ.get("RATE_LIMIT_MAX_REQUESTS", "30"))
+        now = time.time()
+        bucket = _RATE_BUCKETS[_client_ip()]
+        while bucket and now - bucket[0] > window:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            return jsonify({"ok": False, "error": "Rate limit exceeded. Please wait and retry."}), 429
+        bucket.append(now)
+        return func(*args, **kwargs)
+
+    return wrapper
 
 
-# ---------- browser automation (one worker thread owns Playwright) ----------
-def page_text(p):
-    try: return p.inner_text("body").lower()
-    except Exception: return ""
-
-def try_click(p, sel):
-    try: p.click(sel, timeout=4000); p.wait_for_load_state("domcontentloaded"); return True
-    except Exception: return False
-
-def navigate(p, fill):
-    """Open official site and walk to the availability screen. Returns 'ok' or a pause reason."""
-    p.goto(URL); p.wait_for_load_state("domcontentloaded")
-    try:
-        p.select_option("#form", label=PROVINCE, timeout=5000)
-        try_click(p, "#btnAceptar")
-        opts = p.eval_on_selector_all("select[name='tramiteGrupo[0]'] option", "e=>e.map(o=>o.textContent)")
-        match = next((o for o in opts if PROCEDURE_KEY in o.upper()), None)
-        if not match: return "manual: procedure not found in list - select it yourself in the browser"
-        p.select_option("select[name='tramiteGrupo[0]']", label=match.strip())
-        try_click(p, "#btnAceptar"); try_click(p, "#btnEntrar")
-        if fill:
-            prof, nie = get_profile(), secret["nie"]
-            if not (prof and nie): return "manual: save your profile and enter your NIE first"
-            p.fill("#txtIdCitado", nie); p.fill("#txtDesCitado", prof["name"])
-            try: p.select_option("#txtPaisNac", label=prof["nationality"].upper())
-            except Exception: pass
-        return "ok"
-    except Exception as e:
-        return f"manual: could not drive the form ({type(e).__name__}) - continue in the browser window"
-
-def needs_human(t):
-    return any(k in t for k in ("captcha", "código de seguridad", "codigo de seguridad", "i'm not a robot", "no soy un robot"))
-
-def do_check(p, fill=True):
-    res = navigate(p, fill)
-    if res != "ok": return "MANUAL", res
-    if not try_click(p, "#btnEnviar"): pass
-    t = page_text(p)
-    if needs_human(t): return "MANUAL", "Verification required - solve it in the browser window, then press Check again"
-    try_click(p, "#btnEnviar")
-    t = page_text(p)
-    if needs_human(t): return "MANUAL", "Verification required - solve it in the browser window"
-    if "no hay citas disponibles" in t: return "UNAVAILABLE", "No appointments right now"
-    if "seleccione la oficina" in t or p.query_selector("#idSede"): return "AVAILABLE", "Offices with availability are listed"
-    return "UNKNOWN", "Unrecognised page - review it in the browser window"
-
-def read_summary(p):
-    office = ""
-    try: office = p.eval_on_selector("#idSede option:checked", "e=>e.textContent").strip()
-    except Exception: pass
-    return {"province": PROVINCE, "office": office or "see browser window", "procedure": "POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA)"}
-
-def worker():
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as pw:
-        browser = None
-        while True:
-            task = tasks.get()
-            try:
-                if browser is None:
-                    browser = pw.chromium.launch(headless=False)   # visible on purpose
-                    ctx["page"] = browser.new_page(); state["bot"] = "ONLINE"
-                p = ctx["page"]
-                if p.is_closed(): ctx["page"] = p = browser.new_page()
-                if task in ("check", "assist"):
-                    state["booking"] = "CHECKING"
-                    av, msg = do_check(p, fill=(task == "assist"))
-                    prev = state["availability"]
-                    state.update(availability=av, message=msg, last_check=datetime.now().strftime("%H:%M:%S"))
-                    log_history(av, "MANUAL VERIFICATION" if av == "MANUAL" else "CHECKED", detail=msg)
-                    if av == "AVAILABLE":
-                        state["booking"] = "AWAITING REVIEW"; state["summary"] = read_summary(p)
-                        if prev != "AVAILABLE": notify("availability", "Appointment availability detected", "Availability was detected for Salamanca fingerprints. Open the dashboard to review.")
-                    elif av == "MANUAL":
-                        state["booking"] = "MANUAL VERIFICATION"; notify("manual", "Manual verification required", msg)
-                    else: state["booking"] = "IDLE"
-                elif task == "confirm":
-                    if not confirm_flag.is_set(): continue
-                    confirm_flag.clear()
-                    for sel in ("#btnConfirmar", "#btnGrabar", "text=Confirmar"): 
-                        if try_click(p, sel): break
-                    t = page_text(p)
-                    if any(k in t for k in ("justificante", "código de verificación", "codigo de verificacion", "cita confirmada")):
-                        ref = ""
-                        try: ref = p.eval_on_selector("#codigo, .codCita, #justificanteCita", "e=>e.textContent").strip()
-                        except Exception: pass
-                        prof = get_profile() or {}
-                        state["booking"] = "CONFIRMED"; log_history("AVAILABLE", "CONFIRMED", ref, "Official confirmation page received")
-                        notify("success", "Appointment confirmed",
-                               f"Applicant: {prof.get('name')}\nProvince: {PROVINCE}\nConfirmation text (official page):\n{p.inner_text('body')[:1500]}\nReference: {ref or 'see official page / PDF'}")
-                    else:
-                        state["booking"] = "UNVERIFIED"; state["message"] = "No official confirmation detected. Check the browser window; no success email sent."
-                        log_history("AVAILABLE", "UNVERIFIED", detail="No official confirmation found"); notify("error", "Booking not confirmed", state["message"])
-            except Exception as e:
-                state["message"] = f"Error: {type(e).__name__}"; state["booking"] = "ERROR"
-                log_history(state["availability"], "ERROR", detail=type(e).__name__); notify("error", "Booking error", state["message"])
-                browser = None; state["bot"] = "OFFLINE"
-
-def monitor_loop():
-    while True:
-        time.sleep(5)
-        if state["monitoring"] and tasks.empty():
-            tasks.put("check")
-            for _ in range(INTERVAL):
-                time.sleep(1)
-                if not state["monitoring"]: break
+def ensure_csrf_token() -> str:
+    token = session.get("csrf_token")
+    if not token:
+        token = secrets.token_hex(24)
+        session["csrf_token"] = token
+    return token
 
 
-# ---------- API ----------
+def require_csrf(func: Callable) -> Callable:
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        expected = session.get("csrf_token", "")
+        provided = request.headers.get("X-CSRF-Token", "")
+        if not expected or not provided or not secrets.compare_digest(expected, provided):
+            return jsonify({"ok": False, "error": "Invalid or missing CSRF token."}), 403
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none';"
+    )
+    return response
+
+
+def mask_nie(nie_raw: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9]", "", (nie_raw or "").upper())
+    if not cleaned:
+        return ""
+    if len(cleaned) <= 4:
+        return "*" * len(cleaned)
+    return f"{cleaned[:2]}{'*' * (len(cleaned) - 4)}{cleaned[-2:]}"
+
+
+def is_valid_email(email: str) -> bool:
+    return bool(re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email or ""))
+
+
 @app.get("/")
-def index(): return send_from_directory(BASE, "index.html")
+def index():
+    ensure_csrf_token()
+    return send_from_directory(".", "index.html")
 
-@app.get("/api/status")
-def status():
-    d = dict(state); d["profile"] = bool(get_profile()); d["nie_set"] = secret["nie"] is not None
-    return jsonify(d)
 
-@app.route("/api/profile", methods=["GET", "POST", "DELETE"])
-def profile():
-    if request.method == "GET": return jsonify(get_profile() or {})
-    if request.method == "DELETE":
-        with db() as c: c.execute("DELETE FROM profile")
-        secret["nie"] = None; return jsonify(ok=True)
-    d = request.get_json(force=True)
-    nie = (d.get("nie") or "").strip().upper()
-    if nie: secret["nie"] = nie           # memory only
-    with db() as c:
-        c.execute("INSERT OR REPLACE INTO profile VALUES(1,?,?,?,?,?)", (d.get("name", ""), d.get("nationality", ""), PROVINCE, d.get("status", ""), d.get("procedure", "")))
-    return jsonify(ok=True)
+@app.get("/api/health")
+@rate_limited
+def health():
+    token = ensure_csrf_token()
+    smtp = get_smtp_config()
+    try:
+        with get_connection() as conn:
+            conn.execute("SELECT 1").fetchone()
+        db_ok = True
+    except Exception:
+        db_ok = False
 
-@app.post("/api/monitor/<act>")
-def monitor(act):
-    state["monitoring"] = act == "start"
-    return jsonify(ok=True)
+    return jsonify(
+        {
+            "ok": db_ok,
+            "service": "SALAMANCA CITA MONITOR AI",
+            "timestamp": utc_now_iso(),
+            "db_connected": db_ok,
+            "smtp_configured": bool(smtp["configured"]),
+            "monitoring_running": monitor_worker.is_running(),
+            "official_portal_url": OFFICIAL_PORTAL_URL,
+            "csrf_token": token,
+        }
+    )
 
-@app.post("/api/check")
-def check(): tasks.put("check"); return jsonify(ok=True)
 
-@app.post("/api/assist")
-def assist(): tasks.put("assist"); return jsonify(ok=True)
+@app.get("/api/dashboard")
+@rate_limited
+def dashboard_state():
+    ensure_csrf_token()
+    with get_connection() as conn:
+        profile = dict(conn.execute("SELECT * FROM applicant_profile WHERE id = 1").fetchone())
+        latest_check_row = conn.execute(
+            "SELECT * FROM availability_records ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        availability = [
+            dict(r) for r in conn.execute("SELECT * FROM availability_records ORDER BY id DESC LIMIT 25").fetchall()
+        ]
+        sessions = [
+            dict(r) for r in conn.execute("SELECT * FROM monitoring_sessions ORDER BY id DESC LIMIT 15").fetchall()
+        ]
+        logs = [
+            dict(r) for r in conn.execute("SELECT * FROM activity_logs ORDER BY id DESC LIMIT 50").fetchall()
+        ]
+        notifications = [
+            dict(r) for r in conn.execute("SELECT * FROM notification_history ORDER BY id DESC LIMIT 30").fetchall()
+        ]
+        confirmations = [
+            dict(r) for r in conn.execute("SELECT * FROM booking_confirmations ORDER BY id DESC LIMIT 20").fetchall()
+        ]
+        settings_rows = conn.execute("SELECT key, value FROM app_settings").fetchall()
 
-@app.post("/api/confirm")
-def confirm():
-    if state["booking"] != "AWAITING REVIEW" or not request.get_json(force=True).get("approved"):
-        return jsonify(ok=False, error="Review the booking and approve explicitly first"), 400
-    confirm_flag.set(); tasks.put("confirm"); return jsonify(ok=True)
+    settings = {r["key"]: r["value"] for r in settings_rows}
+    smtp = get_smtp_config()
 
-@app.get("/api/history")
-def history():
-    with db() as c:
-        return jsonify(history=[dict(r) for r in c.execute("SELECT * FROM history ORDER BY id DESC LIMIT 100")],
-                       notifications=[dict(r) for r in c.execute("SELECT * FROM notifications ORDER BY id DESC LIMIT 50")])
+    return jsonify(
+        {
+            "ok": True,
+            "csrf_token": session["csrf_token"],
+            "official_portal_url": OFFICIAL_PORTAL_URL,
+            "procedure": "POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA)",
+            "province": "Salamanca",
+            "profile": profile,
+            "monitoring": {
+                "running": monitor_worker.is_running(),
+                "latest_check": dict(latest_check_row) if latest_check_row else None,
+                "sessions": sessions,
+            },
+            "availability": availability,
+            "logs": logs,
+            "notifications": notifications,
+            "confirmations": confirmations,
+            "settings": settings,
+            "smtp_status": {
+                "host": smtp["host"],
+                "port": smtp["port"],
+                "configured": smtp["configured"],
+                "default_recipient": smtp["default_to"],
+            },
+        }
+    )
+
+
+@app.put("/api/profile")
+@rate_limited
+@require_csrf
+def update_profile():
+    data = request.get_json(silent=True) or {}
+    full_name = str(data.get("full_name", "")).strip()
+    nie_raw = str(data.get("nie", "")).strip()
+    nationality = str(data.get("nationality", "Moroccan")).strip()
+    province = str(data.get("province", "Salamanca")).strip()
+    procedure_name = str(data.get("procedure_name", "POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA)")).strip()
+    notification_email = str(data.get("notification_email", "")).strip()
+
+    if len(full_name) < 2 or len(full_name) > 120:
+        return jsonify({"ok": False, "error": "Full name must be between 2 and 120 characters."}), 400
+    if not is_valid_email(notification_email):
+        return jsonify({"ok": False, "error": "Please provide a valid notification email address."}), 400
+    if nie_raw and not re.match(r"^[XYZxyz][0-9]{7}[A-Za-z]$", re.sub(r"[\s-]", "", nie_raw)):
+        return jsonify({"ok": False, "error": "NIE format must match Spanish NIE (e.g. X1234567A) or be left blank."}), 400
+
+    with get_connection() as conn:
+        current = conn.execute("SELECT nie_masked FROM applicant_profile WHERE id = 1").fetchone()
+        nie_masked = mask_nie(nie_raw) if nie_raw else (current["nie_masked"] if current else "")
+        conn.execute(
+            """
+            UPDATE applicant_profile
+            SET full_name = ?, nie_masked = ?, nationality = ?, province = ?, procedure_name = ?, notification_email = ?, updated_at = ?
+            WHERE id = 1
+            """,
+            (full_name, nie_masked, nationality or "Moroccan", province or "Salamanca", procedure_name, notification_email, utc_now_iso()),
+        )
+
+    log_activity("INFO", "profile", "Applicant profile updated (NIE masked; raw NIE never persisted).")
+    return jsonify({"ok": True, "nie_masked": nie_masked})
+
+
+@app.post("/api/monitor/start")
+@rate_limited
+@require_csrf
+def monitor_start():
+    data = request.get_json(silent=True) or {}
+    interval = data.get("interval_seconds")
+    if interval is not None:
+        try:
+            interval_int = int(interval)
+            if interval_int < 60 or interval_int > 3600:
+                return jsonify({"ok": False, "error": "Interval must be between 60 and 3600 seconds."}), 400
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "Interval must be an integer."}), 400
+    else:
+        interval_int = None
+
+    result = monitor_worker.start(interval_seconds=interval_int)
+    return jsonify({"ok": True, **result})
+
+
+@app.post("/api/monitor/stop")
+@rate_limited
+@require_csrf
+def monitor_stop():
+    result = monitor_worker.stop()
+    return jsonify({"ok": True, **result})
+
+
+@app.post("/api/monitor/check")
+@rate_limited
+@require_csrf
+def monitor_check():
+    data = request.get_json(silent=True) or {}
+    force_demo = data.get("demo") if isinstance(data.get("demo"), bool) else None
+    result = run_single_check(trigger="manual", force_demo=force_demo)
+    return jsonify({"ok": True, "record": result})
+
+
+@app.post("/api/notifications/test")
+@rate_limited
+@require_csrf
+def notifications_test():
+    data = request.get_json(silent=True) or {}
+    recipient = str(data.get("recipient", "")).strip() or None
+    if recipient and not is_valid_email(recipient):
+        return jsonify({"ok": False, "error": "Invalid recipient email address."}), 400
+
+    ok, message = send_test_email(recipient=recipient)
+    log_activity("INFO" if ok else "WARN", "email", f"Test email: {message}")
+    return jsonify({"ok": ok, "message": message}), (200 if ok else 400)
+
+
+@app.post("/api/bookings/confirm")
+@rate_limited
+@require_csrf
+def confirm_booking():
+    """Records an explicitly applicant-approved, officially confirmed appointment reference."""
+    data = request.get_json(silent=True) or {}
+    applicant_approved = bool(data.get("applicant_approved"))
+    verified_officially = bool(data.get("verified_officially"))
+    confirmation_ref = re.sub(r"[^A-Za-z0-9-]", "", str(data.get("confirmation_ref", "")).upper())
+    appointment_date = str(data.get("appointment_date", "")).strip()
+    appointment_time = str(data.get("appointment_time", "")).strip()
+    office_location = str(data.get("office_location", "Comisaria de Salamanca")).strip()
+    notes = str(data.get("notes", "")).strip()
+
+    if not applicant_approved or not verified_officially:
+        return jsonify(
+            {
+                "ok": False,
+                "error": "Both explicit applicant approval and official portal confirmation are required.",
+            }
+        ), 400
+
+    if len(confirmation_ref) < 5 or len(confirmation_ref) > 40:
+        return jsonify({"ok": False, "error": "Official confirmation reference must be 5-40 characters."}), 400
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", appointment_date):
+        return jsonify({"ok": False, "error": "Appointment date must be YYYY-MM-DD."}), 400
+    if not re.match(r"^\d{2}:\d{2}$", appointment_time):
+        return jsonify({"ok": False, "error": "Appointment time must be HH:MM."}), 400
+
+    with get_connection() as conn:
+        profile = conn.execute("SELECT full_name, province, procedure_name, notification_email FROM applicant_profile WHERE id = 1").fetchone()
+        applicant_name = profile["full_name"] if profile else "MOHAMED EL ALAOUI"
+        province = profile["province"] if profile else "Salamanca"
+        procedure_name = profile["procedure_name"] if profile else "POLICIA - TOMA DE HUELLAS"
+        recipient = profile["notification_email"] if profile else None
+
+        try:
+            conn.execute(
+                """
+                INSERT INTO booking_confirmations (
+                    created_at, applicant_name, province, procedure_name,
+                    appointment_date, appointment_time, office_location,
+                    confirmation_ref, applicant_approved, verified_officially, notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?)
+                """,
+                (
+                    utc_now_iso(),
+                    applicant_name,
+                    province,
+                    procedure_name,
+                    appointment_date,
+                    appointment_time,
+                    office_location,
+                    confirmation_ref,
+                    notes[:300],
+                ),
+            )
+        except Exception as exc:
+            return jsonify({"ok": False, "error": f"Could not save confirmation: {exc}"}), 409
+
+    log_activity("INFO", "booking", f"Verified booking confirmation saved: {confirmation_ref}")
+
+    email_sent = False
+    email_msg = "Confirmation notification disabled."
+    if get_setting("notify_on_confirmation", "true") == "true":
+        email_sent, email_msg = send_booking_confirmation_notification(
+            confirmation_ref=confirmation_ref,
+            applicant_name=applicant_name,
+            appointment_date=appointment_date,
+            appointment_time=appointment_time,
+            office_location=office_location,
+            recipient=recipient,
+        )
+
+    return jsonify({"ok": True, "confirmation_ref": confirmation_ref, "email_sent": email_sent, "email_message": email_msg})
+
+
+@app.put("/api/settings")
+@rate_limited
+@require_csrf
+def update_settings():
+    data = request.get_json(silent=True) or {}
+    allowed_keys = {
+        "monitor_interval_seconds",
+        "notify_on_availability",
+        "notify_on_verification",
+        "notify_on_confirmation",
+        "allow_playwright_check",
+        "demo_mode_enabled",
+    }
+
+    for key in allowed_keys:
+        if key not in data:
+            continue
+        val = data[key]
+        if key == "monitor_interval_seconds":
+            try:
+                ival = int(val)
+                if ival < 60 or ival > 3600:
+                    return jsonify({"ok": False, "error": "Interval must be between 60 and 3600."}), 400
+                set_setting(key, str(ival))
+            except (TypeError, ValueError):
+                return jsonify({"ok": False, "error": "Invalid interval value."}), 400
+        else:
+            set_setting(key, "true" if bool(val) or str(val).lower() == "true" else "false")
+
+    log_activity("INFO", "settings", "Application settings updated.")
+    return jsonify({"ok": True})
+
+
+@app.errorhandler(404)
+def not_found(_err):
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "error": "Endpoint not found."}), 404
+    return make_response(send_from_directory(".", "index.html"), 200)
+
 
 if __name__ == "__main__":
-    init_db()
-    for f in (worker, monitor_loop): threading.Thread(target=f, daemon=True).start()
-    app.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "5000")))
+    host = os.environ.get("APP_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "5000"))
+    debug = os.environ.get("FLASK_ENV", "production").lower() == "development"
+    app.run(host=host, port=port, debug=debug)

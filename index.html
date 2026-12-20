@@ -298,10 +298,12 @@
     }
 
     async function api(url, method = "GET", body = null) {
-      const headers = { "Content-Type": "application/json" };
-      if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
-      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
-      const data = await res.json();
+      const res = await fetch(url, { method, headers, body });
+const text = await res.text();
+if (!res.ok) {
+  throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+}
+const data = JSON.parse(text); res.json();
       if (data.csrf_token) csrfToken = data.csrf_token;
       if (!res.ok || data.ok === false) throw new Error(data.error || data.message || "Request failed");
       return data;

@@ -1,435 +1,1162 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SALAMANCA CITA MONITOR</title>
   <style>
     :root {
-      --bg-main: #0b1120;
-      --bg-sidebar: #0f172a;
-      --bg-card: #1e293b;
-      --bg-hover: #26354d;
-      --border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg-base: #060b16;
+      --bg-elevated: #0c1528;
+      --glass: rgba(15, 26, 48, 0.76);
+      --glass-strong: rgba(19, 34, 63, 0.9);
+      --border: rgba(96, 165, 250, 0.18);
+      --border-strong: rgba(59, 130, 246, 0.42);
+      --text: #eef4ff;
+      --muted: #8fa3c4;
+      --blue: #3b82f6;
+      --blue-bright: #60a5fa;
       --green: #10b981;
-      --red: #ef4444;
+      --green-soft: rgba(16, 185, 129, 0.16);
       --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --radius: 16px;
+      --shadow: 0 18px 42px rgba(2, 6, 17, 0.55);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
 
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 12% -8%, rgba(59, 130, 246, 0.22), transparent 60%),
+        radial-gradient(720px 460px at 92% 4%, rgba(16, 185, 129, 0.11), transparent 58%),
+        linear-gradient(180deg, #050912 0%, var(--bg-base) 55%, #040811 100%);
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .app-shell { display: flex; width: 100%; min-height: 100vh; }
+
+    /* Sidebar */
     .sidebar {
-      width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; padding: 1.5rem 1rem; position: fixed; height: 100vh; left: 0; top: 0; z-index: 50;
+      width: 272px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(11, 20, 38, 0.96), rgba(7, 13, 25, 0.98));
+      border-inline-end: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
     }
-    .brand { display: flex; align-items: center; gap: 0.75rem; padding: 0 0.5rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #1d4ed8);
-      display: grid; place-items: center; font-weight: 800; font-size: 1rem; color: #fff;
-    }
-    .brand-text h1 { font-size: 0.95rem; letter-spacing: 0.04em; line-height: 1.2; }
-    .brand-text span { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
 
-    .nav { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.2; }
+    .brand-sub { font-size: 0.72rem; color: var(--blue-bright); font-weight: 600; margin-top: 2px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+
     .nav-btn {
-      width: 100%; text-align: left; background: transparent; border: none; color: var(--text-muted);
-      padding: 0.75rem 0.9rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 500;
-      display: flex; align-items: center; gap: 0.65rem; transition: all 0.15s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: start;
+      transition: all 0.18s ease;
     }
-    .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
-    .nav-btn.active { background: rgba(59, 130, 246, 0.15); color: var(--accent); font-weight: 600; }
 
-    .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted); }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-    .dot.running { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.stopped { background: var(--red); }
-    .dot.paused { background: var(--amber); }
+    .nav-btn:hover { color: var(--text); background: rgba(59, 130, 246, 0.09); }
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.24), rgba(37, 99, 235, 0.08));
+      border-color: var(--border-strong);
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.12);
+    }
 
-    .main { flex: 1; margin-left: 260px; padding: 2rem; max-width: 1200px; width: 100%; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; }
-    .topbar h2 { font-size: 1.5rem; font-weight: 700; }
-    .topbar p { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
-    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .live-row { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .pulse-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--red);
+      transition: all 0.2s ease;
+    }
+    .pulse-dot.running {
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseRing 1.8s infinite;
+    }
+    .pulse-dot.paused { background: var(--amber); }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Main */
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(6, 11, 22, 0.78);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none;
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--glass); color: var(--text);
+      cursor: pointer; place-items: center;
+    }
+
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em;
+      background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .mode-pill.live {
+      background: var(--green-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .lang-select {
+      background: var(--glass-strong); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+
+    .content { padding: 26px; max-width: 1320px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    .hero-banner {
+      background: linear-gradient(125deg, rgba(37, 99, 235, 0.18), rgba(15, 26, 48, 0.86) 55%, rgba(16, 185, 129, 0.1));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.01em; }
+    .hero-desc { color: var(--muted); font-size: 0.92rem; margin-top: 5px; max-width: 720px; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
-      padding: 0.65rem 1.2rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
-      cursor: pointer; color: #fff; transition: opacity 0.2s, background 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 11px; border: 1px solid transparent;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; color: #fff;
+      text-decoration: none; transition: transform 0.14s ease, opacity 0.18s ease, background 0.18s ease;
     }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-start { background: var(--green); }
-    .btn-stop { background: var(--red); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-    .btn-outline:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-start { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); }
+    .btn-stop { background: linear-gradient(135deg, #dc2626, #ef4444); box-shadow: 0 8px 20px rgba(239, 68, 68, 0.22); }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 8px 20px rgba(59, 130, 246, 0.28); }
+    .btn-ghost { background: var(--glass-strong); border-color: var(--border); color: var(--text); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
-    .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-    .card-value { font-size: 1.25rem; font-weight: 700; margin-top: 0.5rem; word-break: break-word; }
-    .card-value.sm { font-size: 0.98rem; font-weight: 500; }
-
-    .badge { display: inline-flex; align-items: center; padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
-    .badge.running { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .badge.stopped { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-    .badge.paused { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-
-    .tab-section { display: none; }
-    .tab-section.active { display: block; }
-
-    .form-grid { display: grid; gap: 1rem; max-width: 560px; }
-    .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
-    .form-group input {
-      width: 100%; padding: 0.7rem 0.9rem; background: var(--bg-main); border: 1px solid var(--border);
-      border-radius: 8px; color: var(--text-main); font-size: 0.95rem;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
     }
-    .form-group input:focus { outline: none; border-color: var(--accent); }
 
-    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
-    th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    .st-ok { color: #34d399; font-weight: 700; }
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .glass-card:hover { border-color: var(--border-strong); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .card-icon { color: var(--blue-bright); display: flex; }
+    .card-value { font-size: 1.25rem; font-weight: 800; margin-top: 10px; line-height: 1.25; word-break: break-word; }
+    .card-value.md { font-size: 1rem; font-weight: 700; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+    }
+    .badge.running { background: var(--green-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge.stopped { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge.paused { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .split-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+
+    .section-view { display: none; flex-direction: column; gap: 18px; animation: fadeIn 0.22s ease; }
+    .section-view.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .section-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
+
+    .log-stream {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 310px; overflow-y: auto; padding-inline-end: 4px;
+    }
+    .log-item {
+      padding: 10px 12px; border-radius: 11px;
+      background: rgba(6, 11, 22, 0.65); border: 1px solid rgba(96, 165, 250, 0.12);
+      font-size: 0.83rem; display: flex; justify-content: space-between; gap: 10px;
+    }
+    .log-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      background: rgba(5, 10, 20, 0.85); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; font-size: 0.92rem;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--blue-bright); }
+
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 11px;
+      background: rgba(6, 11, 22, 0.55); border: 1px solid var(--border);
+      font-size: 0.86rem; cursor: pointer;
+    }
+    .check-row input { accent-color: var(--blue); width: 16px; height: 16px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: start; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .st-avail { color: #34d399; font-weight: 700; }
+    .st-none { color: var(--muted); font-weight: 600; }
     .st-warn { color: #fbbf24; font-weight: 700; }
-    .st-err { color: #f87171; font-weight: 700; }
 
-    .alert-box {
-      padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border); background: rgba(59, 130, 246, 0.08);
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;
+    .notice-box {
+      padding: 14px 16px; border-radius: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      background: rgba(37, 99, 235, 0.1);
+      font-size: 0.85rem; color: #dbeafe; line-height: 1.55;
     }
+
     .toast {
-      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--bg-card); border: 1px solid var(--accent);
-      padding: 0.85rem 1.25rem; border-radius: 10px; font-size: 0.9rem; display: none; z-index: 100;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      position: fixed; bottom: 22px; inset-inline-end: 22px; z-index: 90;
+      background: var(--glass-strong); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 12px 16px; border-radius: 12px;
+      box-shadow: var(--shadow); font-size: 0.88rem; font-weight: 600;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 17, 0.65); z-index: 35; }
+
+    @media (max-width: 980px) {
+      .split-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 820px) {
-      .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-      body { flex-direction: column; }
-      .main { margin-left: 0; padding: 1.25rem; }
+      .menu-toggle { display: grid; }
+      .sidebar {
+        position: fixed; inset-inline-start: 0; top: 0;
+        transform: translateX(-100%);
+      }
+      html[dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.show { display: block; }
+      .content { padding: 16px; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">SC</div>
-      <div class="brand-text">
-        <h1>SALAMANCA<br/>CITA MONITOR</h1>
-        <span>Official Portal Watcher</span>
-      </div>
-    </div>
+  <div id="backdrop" class="backdrop" onclick="closeSidebar()"></div>
 
-    <nav class="nav">
-      <button class="nav-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
-      <button class="nav-btn" onclick="switchTab('availability', this)">Availability Panel</button>
-      <button class="nav-btn" onclick="switchTab('email', this)">Email Settings</button>
-      <button class="nav-btn" onclick="switchTab('history', this)">Monitoring History</button>
-      <button class="nav-btn" onclick="switchTab('compliance', this)">Compliance &amp; Rules</button>
-    </nav>
-
-    <div class="sidebar-footer">
-      <div><span id="sidebarDot" class="dot stopped"></span><span id="sidebarStatus">STOPPED</span></div>
-      <div style="margin-top: 0.35rem;">Background service stays active if browser closes.</div>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <div>
-        <h2>SALAMANCA CITA MONITOR</h2>
-        <p>POLICIA – TOMA DE HUELLAS (EXPEDICIÓN DE TARJETA) &bull; Salamanca, Spain</p>
-      </div>
-      <div class="controls">
-        <button id="btnStart" class="btn btn-start" onclick="startBot()">Start Monitoring</button>
-        <button id="btnStop" class="btn btn-stop" onclick="stopBot()">Stop Monitoring</button>
-        <button class="btn btn-primary" onclick="manualCheck()">Check Now</button>
-      </div>
-    </header>
-
-    <section id="tab-dashboard" class="tab-section active">
-      <div class="grid">
-        <div class="card">
-          <div class="card-label">Bot Status</div>
-          <div class="card-value"><span id="botStatus" class="badge stopped">STOPPED</span></div>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 11a4 4 0 0 0-4 4v2"/><path d="M16 15a4 4 0 0 0-8 0"/><path d="M12 3a9 9 0 0 0-9 9c0 3.2 1.2 6 3 8"/><path d="M21 12a9 9 0 0 0-14.4-7.2"/><path d="M18.5 18.5A8.9 8.9 0 0 0 21 14"/>
+          </svg>
         </div>
-        <div class="card">
-          <div class="card-label">Province</div>
-          <div class="card-value">SALAMANCA</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Procedure</div>
-          <div class="card-value sm">TOMA DE HUELLAS</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Number of Checks</div>
-          <div id="totalChecks" class="card-value">0</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Last Check</div>
-          <div id="lastCheck" class="card-value sm">&mdash;</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Next Scheduled Check</div>
-          <div id="nextCheck" class="card-value sm">&mdash;</div>
-        </div>
-        <div class="card" style="grid-column: span 2;">
-          <div class="card-label">Email Notification Status</div>
-          <div id="emailStatus" class="card-value sm">Not sent yet</div>
-        </div>
-      </div>
-
-      <div class="alert-box">
         <div>
-          <div class="card-label">Latest System Message</div>
-          <div id="lastMessage" style="margin-top: 0.3rem; font-size: 0.95rem;">Ready to start monitoring.</div>
-        </div>
-        <a href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none;">Open Official Website &rarr;</a>
-      </div>
-    </section>
-
-    <section id="tab-availability" class="tab-section">
-      <div class="card" style="margin-bottom: 1rem;">
-        <div class="card-label">Current Availability Status</div>
-        <div id="availabilitySummary" class="card-value" style="margin-top: 0.6rem;">Waiting for first check...</div>
-        <p id="availabilityDetail" style="color: var(--text-muted); margin-top: 0.6rem; line-height: 1.5;"></p>
-        <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-          <a href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">Go to Official Booking Portal</a>
-          <button class="btn btn-outline" onclick="manualCheck()">Run Single Read-Only Check</button>
+          <div class="brand-title">SALAMANCA CITA MONITOR</div>
+          <div class="brand-sub" data-i18n="brandSub">Extranjeria Watcher UI</div>
         </div>
       </div>
-    </section>
 
-    <section id="tab-email" class="tab-section">
-      <div class="card">
-        <h3 style="margin-bottom: 0.4rem;">Email Notification Settings</h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
-          SMTP passwords are loaded strictly from your server's <code>.env</code> file and are never stored in the browser or hardcoded.
-        </p>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Recipient Email Address</label>
-            <input id="inputEmail" type="email" placeholder="elalaouifarouk794@gmail.com" />
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="configuration" onclick="switchView('configuration')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="navConfig">Configuration</span>
+        </button>
+        <button class="nav-btn" data-view="history" onclick="switchView('history')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span data-i18n="navHistory">Appointment History</span>
+        </button>
+        <button class="nav-btn" data-view="email" onclick="switchView('email')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span data-i18n="navEmail">Email Notifications</span>
+        </button>
+        <button class="nav-btn" data-view="about" onclick="switchView('about')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span data-i18n="navAbout">About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="live-row">
+          <span id="sidebarDot" class="pulse-dot"></span>
+          <span id="sidebarStatus">STOPPED</span>
+        </div>
+        <div data-i18n="sidebarNote">Browser timers pause when closed. Use a backend service for 24/7 monitoring.</div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" aria-label="Toggle navigation" onclick="toggleSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span id="modePill" class="mode-pill">SIMULATED DEMO MODE</span>
+        </div>
+        <div class="topbar-right">
+          <select id="langSelect" class="lang-select" aria-label="Language selector" onchange="setLanguage(this.value)">
+            <option value="en">English (EN)</option>
+            <option value="es">Espanol (ES)</option>
+            <option value="ar">العربية (AR)</option>
+          </select>
+          <a class="btn btn-ghost" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="openPortal">Official Portal</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="section-view active">
+          <div class="hero-banner">
+            <div>
+              <h1 class="hero-title" data-i18n="heroTitle">Salamanca Fingerprint Appointment Watcher</h1>
+              <p class="hero-desc" data-i18n="heroDesc">Read-only availability dashboard for POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA). All browser checks are clearly labeled as simulated demo data unless connected to an authorized backend.</p>
+            </div>
+            <div class="btn-row">
+              <button id="btnStart" class="btn btn-start" onclick="startMonitoring()">START MONITORING</button>
+              <button id="btnStop" class="btn btn-stop" onclick="stopMonitoring()" disabled>STOP MONITORING</button>
+              <button id="btnManual" class="btn btn-blue" onclick="runManualCheck()">Manual Check</button>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Check Interval (seconds, minimum 180)</label>
-            <input id="inputInterval" type="number" min="180" step="60" value="600" />
+
+          <div class="kpi-grid">
+            <div class="glass-card">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiStatus">Bot Status</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+              </div>
+              <div class="card-value"><span id="kpiStatusBadge" class="badge stopped">STOPPED</span></div>
+              <div id="kpiModeNote" class="card-meta">Simulated local loop</div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiProvince">Province</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              </div>
+              <div class="card-value">SALAMANCA</div>
+              <div class="card-meta">Castilla y Leon</div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiCountry">Country</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+              </div>
+              <div class="card-value">SPAIN</div>
+              <div class="card-meta">Sede Electronica</div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiProcedure">Procedure</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              </div>
+              <div class="card-value md">POLICIA - TOMA DE HUELLAS</div>
+              <div class="card-meta">Expedicion de tarjeta</div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiLastCheck">Last Check</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              </div>
+              <div id="kpiLastCheck" class="card-value md">-</div>
+              <div id="kpiCheckCount" class="card-meta">0 checks recorded</div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiNextCheck">Next Check</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+              </div>
+              <div id="kpiNextCheck" class="card-value md">-</div>
+              <div id="kpiCountdown" class="card-meta">Idle</div>
+            </div>
+
+            <div class="glass-card" style="grid-column: span 2;">
+              <div class="card-top">
+                <span class="card-label" data-i18n="kpiAvailability">Appointment Availability</span>
+                <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              </div>
+              <div id="kpiAvailability" class="card-value md">NO LIVE DATA (SIMULATED DEMO READY)</div>
+              <div id="kpiAvailabilityMeta" class="card-meta">Recipient: elalaouifarouk794@gmail.com • Read-only compliance enforced</div>
+            </div>
           </div>
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem;">
-            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
-            <button class="btn btn-outline" onclick="sendTestEmail()">Send Test Email</button>
+
+          <div class="split-grid">
+            <div class="glass-card">
+              <div class="section-title" data-i18n="activityTitle">Monitoring Activity Log</div>
+              <div class="section-sub" data-i18n="activitySub">Chronological events from local simulation or connected backend.</div>
+              <div id="activityLog" class="log-stream"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="section-title" data-i18n="quickRulesTitle">Access &amp; Safety Controls</div>
+              <div class="section-sub" data-i18n="quickRulesSub">Mandatory rules for official portal monitoring.</div>
+              <div class="notice-box">
+                <strong>No bypass / No auto-booking:</strong> This interface never books, cancels, or submits applications, and never bypasses CAPTCHAs, queues, or authentication. If a backend detects a restriction, monitoring pauses for manual verification.
+              </div>
+              <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-ghost" onclick="switchView('configuration')" data-i18n="openConfig">Configure Interval</button>
+                <button class="btn btn-ghost" onclick="switchView('email')" data-i18n="openEmail">Email Preferences</button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <section id="tab-history" class="tab-section">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-          <h3>Appointment Availability History</h3>
-          <button class="btn btn-outline" onclick="fetchStatus()">Refresh</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date / Time</th>
-                <th>Status</th>
-                <th>Details</th>
-                <th>Email Sent</th>
-              </tr>
-            </thead>
-            <tbody id="historyBody">
-              <tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">No checks recorded yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+        <!-- 2. CONFIGURATION -->
+        <section id="view-configuration" class="section-view">
+          <div class="glass-card">
+            <div class="section-title" data-i18n="cfgTitle">Monitoring Configuration</div>
+            <div class="section-sub" data-i18n="cfgSub">Adjust polling cadence (minimum 180s recommended for polite checking) and optional backend API base URL.</div>
 
-    <section id="tab-compliance" class="tab-section">
-      <div class="card" style="line-height: 1.75; color: var(--text-muted);">
-        <h3 style="color: var(--text-main); margin-bottom: 0.75rem;">Legal &amp; Compliance Guarantees</h3>
-        <ul style="padding-left: 1.25rem;">
-          <li>Strictly monitors publicly displayed appointment availability only.</li>
-          <li>Never books appointments, cancels appointments, or submits personal applications.</li>
-          <li>Never bypasses CAPTCHAs, queues, WAF protections, or unauthorized APIs.</li>
-          <li>Automatically pauses monitoring and notifies you if automated access is restricted.</li>
-          <li>Enforces a minimum 180-second interval between checks to respect official servers.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
+            <div class="form-grid">
+              <div class="field">
+                <label for="cfgInterval" data-i18n="lblInterval">Monitoring Interval (seconds)</label>
+                <input id="cfgInterval" type="number" min="5" max="86400" value="600" />
+              </div>
+              <div class="field">
+                <label for="cfgDemoChance">Simulated Demo Opening Probability (%)</label>
+                <input id="cfgDemoChance" type="number" min="0" max="100" value="15" />
+              </div>
+              <div class="field">
+                <label for="cfgBackendUrl">Optional Backend API Base URL (leave empty for Demo Mode)</label>
+                <input id="cfgBackendUrl" type="url" placeholder="http://127.0.0.1:5000" />
+              </div>
+              <div class="field">
+                <label for="cfgProcedure">Target Procedure</label>
+                <input id="cfgProcedure" type="text" value="POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA)" readonly />
+              </div>
+            </div>
 
-  <div id="toast" class="toast"></div>
+            <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+              <label class="check-row">
+                <input id="cfgPauseOnBlock" type="checkbox" checked />
+                <span>Auto-pause and require manual verification if backend reports CAPTCHA / HTTP 403 / 429</span>
+              </label>
+              <label class="check-row">
+                <input id="cfgDedupe" type="checkbox" checked />
+                <span>Avoid duplicate alert notifications for identical availability states</span>
+              </label>
+            </div>
+
+            <div class="btn-row" style="margin-top: 18px;">
+              <button class="btn btn-blue" onclick="saveConfiguration()">Save Configuration</button>
+              <button class="btn btn-ghost" onclick="syncBackendStatus()">Test Backend Connection</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. APPOINTMENT HISTORY -->
+        <section id="view-history" class="section-view">
+          <div class="glass-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <div>
+                <div class="section-title" data-i18n="histTitle">Appointment History</div>
+                <div class="section-sub" style="margin-bottom:0;">Includes explicit source tags (SIMULATED DEMO vs LIVE BACKEND).</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-ghost" onclick="exportHistoryCsv()">Export CSV</button>
+                <button class="btn btn-stop" onclick="clearHistory()">Clear History</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                    <th>Alert</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. EMAIL NOTIFICATIONS -->
+        <section id="view-email" class="section-view">
+          <div class="glass-card">
+            <div class="section-title" data-i18n="emailTitle">Email Notification Preferences</div>
+            <div class="section-sub">SMTP credentials and API keys are never stored or exposed in frontend JavaScript.</div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="emailRecipient">Notification Recipient</label>
+                <input id="emailRecipient" type="email" value="elalaouifarouk794@gmail.com" />
+              </div>
+              <div class="field">
+                <label for="emailSubject">Alert Subject Template</label>
+                <input id="emailSubject" type="text" value="NEW FINGERPRINT APPOINTMENT - SALAMANCA" />
+              </div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+              <label class="check-row">
+                <input id="emailEnabled" type="checkbox" checked />
+                <span>Queue alert payload when a new appointment availability event is detected</span>
+              </label>
+              <label class="check-row">
+                <input id="emailPauseAlerts" type="checkbox" checked />
+                <span>Notify on manual-verification pause (CAPTCHA / access block)</span>
+              </label>
+            </div>
+
+            <div class="notice-box" style="margin-top: 14px;">
+              <strong>Required fields in alert payload:</strong> Subject (<code>NEW FINGERPRINT APPOINTMENT - SALAMANCA</code>), Province (<code>Salamanca</code>), Procedure (<code>Toma de Huellas</code>), public appointment info, official booking link, and detection timestamp.
+            </div>
+
+            <div class="btn-row" style="margin-top: 18px;">
+              <button class="btn btn-blue" onclick="saveEmailPreferences()">Save Preferences</button>
+              <button class="btn btn-ghost" onclick="prepareMailtoDraft()">Open Manual Mail Draft (mailto)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ABOUT -->
+        <section id="view-about" class="section-view">
+          <div class="glass-card">
+            <div class="section-title">About SALAMANCA CITA MONITOR</div>
+            <div class="section-sub">Architecture, compliance boundaries, and backend integration requirements.</div>
+            <div class="notice-box" style="margin-bottom: 14px;">
+              <strong>Standalone HTML Limitation:</strong> This single-file frontend cannot run background polling when closed, bypass site protections, or authenticate SMTP/Gmail securely. Real monitoring requires a server-side worker (Python + Playwright/HTTP checks with strict rate limits), SQLite/Postgres persistence, and a backend mailer (SMTP relay or Gmail API OAuth2/App Password in environment variables).
+            </div>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr><th>Target Country</th><td>Spain</td></tr>
+                  <tr><th>Target Province / City</th><td>Salamanca</td></tr>
+                  <tr><th>Procedure</th><td>POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA)</td></tr>
+                  <tr><th>Official Portal</th><td>https://sede.administracionespublicas.gob.es/icpplus/index.html</td></tr>
+                  <tr><th>Default Recipient</th><td>elalaouifarouk794@gmail.com</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const API_BASE = "";
-    let backendReachable = true;
+    const STORAGE_KEY = "salamanca_cita_monitor_v1";
+
+    const I18N = {
+      en: {
+        brandSub: "Extranjeria Watcher UI",
+        navDashboard: "Dashboard",
+        navConfig: "Configuration",
+        navHistory: "Appointment History",
+        navEmail: "Email Notifications",
+        navAbout: "About",
+        sidebarNote: "Browser timers pause when closed. Use a backend service for 24/7 monitoring.",
+        openPortal: "Official Portal",
+        heroTitle: "Salamanca Fingerprint Appointment Watcher",
+        heroDesc: "Read-only availability dashboard for POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA). All browser checks are clearly labeled as simulated demo data unless connected to an authorized backend.",
+        kpiStatus: "Bot Status",
+        kpiProvince: "Province",
+        kpiCountry: "Country",
+        kpiProcedure: "Procedure",
+        kpiLastCheck: "Last Check",
+        kpiNextCheck: "Next Check",
+        kpiAvailability: "Appointment Availability",
+        activityTitle: "Monitoring Activity Log",
+        activitySub: "Chronological events from local simulation or connected backend.",
+        quickRulesTitle: "Access & Safety Controls",
+        quickRulesSub: "Mandatory rules for official portal monitoring.",
+        openConfig: "Configure Interval",
+        openEmail: "Email Preferences",
+        cfgTitle: "Monitoring Configuration",
+        cfgSub: "Adjust polling cadence (minimum 180s recommended for polite checking) and optional backend API base URL.",
+        lblInterval: "Monitoring Interval (seconds)",
+        histTitle: "Appointment History",
+        emailTitle: "Email Notification Preferences"
+      },
+      es: {
+        brandSub: "Panel de Monitorizacion",
+        navDashboard: "Panel",
+        navConfig: "Configuracion",
+        navHistory: "Historial de Citas",
+        navEmail: "Alertas por Correo",
+        navAbout: "Acerca de",
+        sidebarNote: "Los temporizadores del navegador se pausan al cerrar. Usa un backend para 24/7.",
+        openPortal: "Portal Oficial",
+        heroTitle: "Monitor de Citas de Huellas - Salamanca",
+        heroDesc: "Panel de solo lectura para POLICIA - TOMA DE HUELLAS (EXPEDICION DE TARJETA). Las comprobaciones del navegador son simuladas salvo conexion a un backend.",
+        kpiStatus: "Estado del Bot",
+        kpiProvince: "Provincia",
+        kpiCountry: "Pais",
+        kpiProcedure: "Tramite",
+        kpiLastCheck: "Ultima Revision",
+        kpiNextCheck: "Proxima Revision",
+        kpiAvailability: "Disponibilidad de Citas",
+        activityTitle: "Registro de Actividad",
+        activitySub: "Eventos cronologicos de simulacion local o backend conectado.",
+        quickRulesTitle: "Controles de Acceso y Seguridad",
+        quickRulesSub: "Normas obligatorias para el portal oficial.",
+        openConfig: "Configurar Intervalo",
+        openEmail: "Preferencias de Correo",
+        cfgTitle: "Configuracion de Monitorizacion",
+        cfgSub: "Ajusta el intervalo (se recomiendan al menos 180s) y la URL opcional del backend.",
+        lblInterval: "Intervalo de revision (segundos)",
+        histTitle: "Historial de Citas",
+        emailTitle: "Preferencias de Notificacion por Correo"
+      },
+      ar: {
+        brandSub: "واجهة مراقبة المواعيد",
+        navDashboard: "الرئيسية",
+        navConfig: "الإعدادات",
+        navHistory: "سجل المواعيد",
+        navEmail: "إشعارات البريد",
+        navAbout: "حول النظام",
+        sidebarNote: "مؤقتات المتصفح تتوقف عند الإغلاق. استخدم خدمة خلفية للمراقبة المستمرة.",
+        openPortal: "البوابة الرسمية",
+        heroTitle: "مراقب مواعيد البصمات - سالامانكا",
+        heroDesc: "لوحة قراءة فقط لإجراء POLICIA - TOMA DE HUELLAS. جميع الفحوصات في المتصفح تجريبية ما لم يتم ربطها بخادم خلفي.",
+        kpiStatus: "حالة البوت",
+        kpiProvince: "الإقليم",
+        kpiCountry: "الدولة",
+        kpiProcedure: "الإجراء",
+        kpiLastCheck: "آخر فحص",
+        kpiNextCheck: "الفحص القادم",
+        kpiAvailability: "توفر المواعيد",
+        activityTitle: "سجل النشاط",
+        activitySub: "الأحداث الزمنية من المحاكاة المحلية أو الخادم المتصل.",
+        quickRulesTitle: "ضوابط الوصول والسلامة",
+        quickRulesSub: "قواعد إلزامية لمراقبة البوابة الرسمية.",
+        openConfig: "ضبط الفترة",
+        openEmail: "تفضيلات البريد",
+        cfgTitle: "إعدادات المراقبة",
+        cfgSub: "اضبط الفاصل الزمني (يُفضل 180 ثانية كحد أدنى) ورابط الخادم الخلفي الاختياري.",
+        lblInterval: "فترة الفحص (ثانية)",
+        histTitle: "سجل المواعيد",
+        emailTitle: "تفضيلات إشعارات البريد"
+      }
+    };
+
+    const defaultState = {
+      lang: "en",
+      status: "STOPPED",
+      backendConnected: false,
+      lastCheck: null,
+      nextCheckTs: null,
+      checkCount: 0,
+      lastAvailability: "NO LIVE DATA (SIMULATED DEMO READY)",
+      lastAlertHash: null,
+      config: {
+        intervalSec: 600,
+        demoChance: 15,
+        backendUrl: "",
+        pauseOnBlock: true,
+        dedupe: true
+      },
+      email: {
+        recipient: "elalaouifarouk794@gmail.com",
+        subject: "NEW FINGERPRINT APPOINTMENT - SALAMANCA",
+        enabled: true,
+        pauseAlerts: true
+      },
+      history: [],
+      logs: []
+    };
+
+    let state = loadState();
+    let pollTimer = null;
+    let countdownTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          config: { ...defaultState.config, ...(parsed.config || {}) },
+          email: { ...defaultState.email, ...(parsed.email || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+      el.classList.add("show");
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function switchTab(tabName, btn) {
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+    function switchView(viewName) {
+      document.querySelectorAll(".section-view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + tabName).classList.add("active");
-      btn.classList.add("active");
+      const target = document.getElementById("view-" + viewName);
+      const btn = document.querySelector(`.nav-btn[data-view="${viewName}"]`);
+      if (target) target.classList.add("active");
+      if (btn) btn.classList.add("active");
+      closeSidebar();
     }
 
-    function renderState(st, history, isRunning) {
-      const rawStatus = st.status || "STOPPED";
-      const badge = document.getElementById("botStatus");
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("backdrop").classList.toggle("show");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("backdrop").classList.remove("show");
+    }
+
+    function setLanguage(lang) {
+      state.lang = I18N[lang] ? lang : "en";
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      saveState();
+    }
+
+    function appendLog(message) {
+      state.logs.unshift({ time: Date.now(), message });
+      state.logs = state.logs.slice(0, 40);
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return String(h >>> 0);
+    }
+
+    function startMonitoring() {
+      state.status = "RUNNING";
+      appendLog("Monitoring started (simulated demo loop unless backend is reachable).");
+      scheduleNextCheck();
+      saveState();
+      render();
+      restartTimers();
+      if (state.config.backendUrl) {
+        callBackend("/api/start", "POST");
+      }
+      showToast("Monitoring started.");
+    }
+
+    function stopMonitoring() {
+      state.status = "STOPPED";
+      state.nextCheckTs = null;
+      appendLog("Monitoring stopped by user.");
+      saveState();
+      render();
+      restartTimers();
+      if (state.config.backendUrl) {
+        callBackend("/api/stop", "POST");
+      }
+      showToast("Monitoring stopped.");
+    }
+
+    function scheduleNextCheck() {
+      const intervalMs = Math.max(5, Number(state.config.intervalSec) || 600) * 1000;
+      state.nextCheckTs = Date.now() + intervalMs;
+    }
+
+    async function callBackend(path, method = "GET") {
+      const base = (state.config.backendUrl || "").trim().replace(/\/+$/, "");
+      if (!base) return null;
+      try {
+        const res = await fetch(`${base}${path}`, { method });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.backendConnected = true;
+        return await res.json();
+      } catch (err) {
+        state.backendConnected = false;
+        appendLog(`Backend unreachable (${path}): ${err.message}`);
+        return null;
+      }
+    }
+
+    async function syncBackendStatus() {
+      const data = await callBackend("/api/status", "GET");
+      if (data && data.state) {
+        state.status = data.state.status || state.status;
+        state.checkCount = data.state.total_checks ?? state.checkCount;
+        state.lastAvailability = data.state.last_message || state.lastAvailability;
+        appendLog("Synced live status from backend.");
+        showToast("Connected to backend API.");
+      } else {
+        showToast("Backend not reachable; staying in Simulated Demo Mode.");
+      }
+      saveState();
+      render();
+    }
+
+    async function runManualCheck() {
+      if (state.config.backendUrl) {
+        const live = await callBackend("/api/check-now", "POST");
+        if (live) {
+          state.lastCheck = Date.now();
+          state.checkCount += 1;
+          const details = live.message || "Backend check completed.";
+          state.lastAvailability = `LIVE BACKEND: ${details}`;
+          state.history.unshift({
+            time: Date.now(),
+            source: "LIVE BACKEND",
+            status: live.status || "CHECKED",
+            details,
+            alert: live.notified ? "SENT" : "NO"
+          });
+          appendLog(`Manual live check: ${details}`);
+          saveState();
+          render();
+          showToast("Live backend check finished.");
+          return;
+        }
+      }
+
+      const now = Date.now();
+      state.lastCheck = now;
+      state.checkCount += 1;
+      const chance = Math.min(100, Math.max(0, Number(state.config.demoChance) || 0));
+      const roll = Math.random() * 100;
+      const isOpening = roll < chance;
+
+      const status = isOpening ? "DEMO_OPENING_DETECTED" : "NO_APPOINTMENTS";
+      const details = isOpening
+        ? "Simulated demo slot signal (not real portal availability)."
+        : "Simulated demo check: no appointments shown.";
+
+      const sig = `${status}|${details}`;
+      const hash = simpleHash(sig);
+      let alertLabel = "NO";
+
+      if (isOpening && state.email.enabled) {
+        if (state.config.dedupe && state.lastAlertHash === hash) {
+          alertLabel = "DEDUPED";
+          appendLog("Duplicate demo alert suppressed.");
+        } else {
+          state.lastAlertHash = hash;
+          alertLabel = "QUEUED (DEMO)";
+          appendLog(`Demo alert payload prepared for ${state.email.recipient}.`);
+        }
+      } else if (!isOpening) {
+        state.lastAlertHash = null;
+      }
+
+      state.lastAvailability = isOpening
+        ? "SIMULATED DEMO: Possible opening (verify manually on official portal)"
+        : "SIMULATED DEMO: No appointments available";
+
+      state.history.unshift({
+        time: now,
+        source: "SIMULATED DEMO",
+        status,
+        details,
+        alert: alertLabel
+      });
+      state.history = state.history.slice(0, 100);
+      appendLog(`Manual check #${state.checkCount}: ${status}`);
+
+      if (state.status === "RUNNING") scheduleNextCheck();
+      saveState();
+      render();
+      showToast("Simulated manual check completed.");
+    }
+
+    function saveConfiguration() {
+      const intervalSec = Math.max(5, parseInt(document.getElementById("cfgInterval").value, 10) || 600);
+      const demoChance = Math.min(100, Math.max(0, parseInt(document.getElementById("cfgDemoChance").value, 10) || 0));
+      const backendUrl = document.getElementById("cfgBackendUrl").value.trim();
+
+      state.config = {
+        intervalSec,
+        demoChance,
+        backendUrl,
+        pauseOnBlock: document.getElementById("cfgPauseOnBlock").checked,
+        dedupe: document.getElementById("cfgDedupe").checked
+      };
+      if (intervalSec < 180) {
+        showToast("Saved. Note: >= 180s is recommended for official portals.");
+      } else {
+        showToast("Configuration saved.");
+      }
+      if (state.status === "RUNNING") scheduleNextCheck();
+      appendLog(`Configuration updated (interval=${intervalSec}s).`);
+      saveState();
+      render();
+      restartTimers();
+    }
+
+    function saveEmailPreferences() {
+      const recipient = document.getElementById("emailRecipient").value.trim();
+      if (!recipient || !recipient.includes("@")) {
+        showToast("Enter a valid recipient email.");
+        return;
+      }
+      state.email = {
+        recipient,
+        subject: document.getElementById("emailSubject").value.trim() || "NEW FINGERPRINT APPOINTMENT - SALAMANCA",
+        enabled: document.getElementById("emailEnabled").checked,
+        pauseAlerts: document.getElementById("emailPauseAlerts").checked
+      };
+      appendLog(`Email preferences saved for ${recipient}.`);
+      saveState();
+      render();
+      showToast("Email preferences saved.");
+    }
+
+    function prepareMailtoDraft() {
+      const subject = encodeURIComponent(state.email.subject);
+      const body = encodeURIComponent(
+        `Province: Salamanca\nProcedure: Toma de Huellas\nStatus: ${state.lastAvailability}\nOfficial Portal: https://sede.administracionespublicas.gob.es/icpplus/index.html`
+      );
+      window.location.href = `mailto:${encodeURIComponent(state.email.recipient)}?subject=${subject}&body=${body}`;
+    }
+
+    function clearHistory() {
+      state.history = [];
+      state.lastAlertHash = null;
+      appendLog("Appointment history cleared.");
+      saveState();
+      render();
+      showToast("History cleared.");
+    }
+
+    function exportHistoryCsv() {
+      const header = ["Timestamp", "Source", "Status", "Details", "Alert"];
+      const rows = state.history.map(r => [
+        fmtTime(r.time), r.source, r.status, r.details, r.alert
+      ].map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","));
+      const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "salamanca-cita-history.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exported.");
+    }
+
+    function restartTimers() {
+      clearInterval(pollTimer);
+      clearInterval(countdownTimer);
+      if (state.status === "RUNNING") {
+        const ms = Math.max(5, Number(state.config.intervalSec) || 600) * 1000;
+        pollTimer = setInterval(() => {
+          if (state.status === "RUNNING") runManualCheck();
+        }, ms);
+        countdownTimer = setInterval(updateCountdownOnly, 1000);
+      }
+    }
+
+    function updateCountdownOnly() {
+      const el = document.getElementById("kpiCountdown");
+      if (state.status !== "RUNNING" || !state.nextCheckTs) {
+        el.textContent = "Idle";
+        return;
+      }
+      const rem = Math.max(0, Math.round((state.nextCheckTs - Date.now()) / 1000));
+      el.textContent = `Next run in ${rem}s`;
+    }
+
+    function render() {
+      const running = state.status === "RUNNING";
+      const paused = String(state.status).includes("PAUSED");
+
+      const badge = document.getElementById("kpiStatusBadge");
+      badge.textContent = state.status;
+      badge.className = "badge " + (running ? "running" : paused ? "paused" : "stopped");
+
       const dot = document.getElementById("sidebarDot");
-      badge.textContent = rawStatus;
-      document.getElementById("sidebarStatus").textContent = rawStatus;
+      dot.className = "pulse-dot" + (running ? " running" : paused ? " paused" : "");
+      document.getElementById("sidebarStatus").textContent = state.status;
 
-      badge.className = "badge";
-      dot.className = "dot";
-      if (rawStatus === "RUNNING") {
-        badge.classList.add("running"); dot.classList.add("running");
-      } else if (rawStatus.includes("PAUSED")) {
-        badge.classList.add("paused"); dot.classList.add("paused");
+      const modePill = document.getElementById("modePill");
+      modePill.textContent = state.backendConnected ? "LIVE BACKEND CONNECTED" : "SIMULATED DEMO MODE";
+      modePill.className = "mode-pill" + (state.backendConnected ? " live" : "");
+
+      document.getElementById("btnStart").disabled = running;
+      document.getElementById("btnStop").disabled = !running;
+
+      document.getElementById("kpiModeNote").textContent = state.backendConnected ? "Connected to backend API" : "Simulated local loop";
+      document.getElementById("kpiLastCheck").textContent = fmtTime(state.lastCheck);
+      document.getElementById("kpiCheckCount").textContent = `${state.checkCount} checks recorded`;
+      document.getElementById("kpiNextCheck").textContent = running ? fmtTime(state.nextCheckTs) : "-";
+      document.getElementById("kpiAvailability").textContent = state.lastAvailability;
+      document.getElementById("kpiAvailabilityMeta").textContent =
+        `Recipient: ${state.email.recipient} • Read-only compliance enforced`;
+
+      updateCountdownOnly();
+
+      // Inputs
+      document.getElementById("cfgInterval").value = state.config.intervalSec;
+      document.getElementById("cfgDemoChance").value = state.config.demoChance;
+      document.getElementById("cfgBackendUrl").value = state.config.backendUrl;
+      document.getElementById("cfgPauseOnBlock").checked = state.config.pauseOnBlock;
+      document.getElementById("cfgDedupe").checked = state.config.dedupe;
+
+      document.getElementById("emailRecipient").value = state.email.recipient;
+      document.getElementById("emailSubject").value = state.email.subject;
+      document.getElementById("emailEnabled").checked = state.email.enabled;
+      document.getElementById("emailPauseAlerts").checked = state.email.pauseAlerts;
+      document.getElementById("langSelect").value = state.lang;
+
+      // Activity log
+      const logEl = document.getElementById("activityLog");
+      if (!state.logs.length) {
+        logEl.innerHTML = `<div class="log-item"><span>No activity yet. Click START MONITORING or Manual Check.</span><span class="log-time">-</span></div>`;
       } else {
-        badge.classList.add("stopped"); dot.classList.add("stopped");
+        logEl.innerHTML = state.logs.map(l => `
+          <div class="log-item">
+            <span>${escapeHtml(l.message)}</span>
+            <span class="log-time">${escapeHtml(fmtTime(l.time))}</span>
+          </div>
+        `).join("");
       }
 
-      document.getElementById("totalChecks").textContent = st.total_checks ?? 0;
-      document.getElementById("lastCheck").textContent = st.last_check || "—";
-      document.getElementById("nextCheck").textContent = st.next_check || "—";
-      document.getElementById("emailStatus").textContent = st.last_email_status || "Not sent yet";
-      document.getElementById("lastMessage").textContent = st.last_message || "Ready.";
-
-      document.getElementById("btnStart").disabled = Boolean(isRunning);
-      document.getElementById("btnStop").disabled = !Boolean(isRunning);
-
-      const emailInput = document.getElementById("inputEmail");
-      const intInput = document.getElementById("inputInterval");
-      if (document.activeElement !== emailInput && st.notify_email) emailInput.value = st.notify_email;
-      if (document.activeElement !== intInput && st.check_interval_seconds) intInput.value = st.check_interval_seconds;
-
-      const latest = history[0];
-      if (latest) {
-        document.getElementById("availabilitySummary").textContent = latest.status;
-        document.getElementById("availabilityDetail").textContent = `${latest.details} (Last checked: ${latest.checked_at})`;
-      }
-
-      const tbody = document.getElementById("historyBody");
-      if (!history.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">No checks recorded yet.</td></tr>`;
+      // History table
+      const tbody = document.getElementById("historyTableBody");
+      if (!state.history.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No history rows yet.</td></tr>`;
       } else {
-        tbody.innerHTML = history.map(r => {
-          let cls = "";
-          if (r.status === "POSSIBLE_AVAILABILITY") cls = "st-ok";
-          else if (r.status === "PAUSED_RESTRICTED") cls = "st-warn";
-          else if (r.status === "ERROR") cls = "st-err";
+        tbody.innerHTML = state.history.map(r => {
+          const cls = r.status.includes("OPENING") ? "st-avail" : r.status.includes("PAUSED") ? "st-warn" : "st-none";
           return `<tr>
-            <td>${r.checked_at}</td>
-            <td class="${cls}">${r.status}</td>
-            <td>${r.details || ""}</td>
-            <td>${r.notified ? "YES" : "NO"}</td>
+            <td>${escapeHtml(fmtTime(r.time))}</td>
+            <td>${escapeHtml(r.source)}</td>
+            <td class="${cls}">${escapeHtml(r.status)}</td>
+            <td>${escapeHtml(r.details)}</td>
+            <td>${escapeHtml(r.alert)}</td>
           </tr>`;
         }).join("");
       }
     }
 
-    async function fetchStatus() {
-      try {
-        const res = await fetch(`${API_BASE}/api/status`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        backendReachable = true;
-        renderState(data.state || {}, data.history || [], data.is_running);
-      } catch (e) {
-        if (backendReachable) {
-          backendReachable = false;
-          renderState({
-            status: "STOPPED",
-            last_message: "Backend offline. Start the Flask server (python app.py) for live monitoring.",
-            notify_email: "elalaouifarouk794@gmail.com",
-            check_interval_seconds: 600
-          }, [], false);
-        }
-      }
-    }
-
-    async function startBot() {
-      try {
-        const res = await fetch(`${API_BASE}/api/start`, { method: "POST" });
-        const data = await res.json();
-        showToast(data.message || "Started");
-        fetchStatus();
-      } catch {
-        showToast("Backend unreachable. Start app.py first.");
-      }
-    }
-
-    async function stopBot() {
-      try {
-        const res = await fetch(`${API_BASE}/api/stop`, { method: "POST" });
-        const data = await res.json();
-        showToast(data.message || "Stopped");
-        fetchStatus();
-      } catch {
-        showToast("Backend unreachable. Start app.py first.");
-      }
-    }
-
-    async function manualCheck() {
-      showToast("Running a single read-only check...");
-      try {
-        const res = await fetch(`${API_BASE}/api/check-now`, { method: "POST" });
-        const data = await res.json();
-        showToast(data.message || "Check complete");
-        fetchStatus();
-      } catch {
-        showToast("Backend unreachable. Start app.py first.");
-      }
-    }
-
-    async function saveSettings() {
-      const payload = {
-        notify_email: document.getElementById("inputEmail").value.trim(),
-        check_interval_seconds: parseInt(document.getElementById("inputInterval").value, 10)
-      };
-      try {
-        const res = await fetch(`${API_BASE}/api/settings`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        showToast(data.message || "Settings saved");
-        fetchStatus();
-      } catch {
-        showToast("Backend unreachable. Start app.py first.");
-      }
-    }
-
-    async function sendTestEmail() {
-      showToast("Sending test email...");
-      try {
-        const res = await fetch(`${API_BASE}/api/test-email`, { method: "POST" });
-        const data = await res.json();
-        showToast(data.message || "Test email attempted");
-        fetchStatus();
-      } catch {
-        showToast("Backend unreachable. Start app.py first.");
-      }
-    }
-
-    fetchStatus();
-    setInterval(fetchStatus, 5000);
+    setLanguage(state.lang);
+    render();
+    restartTimers();
   </script>
 </body>
 </html>

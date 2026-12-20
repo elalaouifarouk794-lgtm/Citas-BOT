@@ -1,852 +1,435 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asistente IA Cita Previa & Panel Admin</title>
-
-  <!-- Fuente Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              600: '#1d4ed8',
-              700: '#1e40af',
-              800: '#1e3a8a',
-              900: '#172554'
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
+  <title>SALAMANCA CITA MONITOR</title>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; }
-    .chat-scroll::-webkit-scrollbar { width: 6px; }
-    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .toast-enter { animation: toastIn 0.22s ease-out; }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    :root {
+      --bg-main: #0b1120;
+      --bg-sidebar: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #26354d;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 1.5rem 1rem; position: fixed; height: 100vh; left: 0; top: 0; z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; padding: 0 0.5rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      display: grid; place-items: center; font-weight: 800; font-size: 1rem; color: #fff;
+    }
+    .brand-text h1 { font-size: 0.95rem; letter-spacing: 0.04em; line-height: 1.2; }
+    .brand-text span { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+
+    .nav { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .nav-btn {
+      width: 100%; text-align: left; background: transparent; border: none; color: var(--text-muted);
+      padding: 0.75rem 0.9rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 500;
+      display: flex; align-items: center; gap: 0.65rem; transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-btn.active { background: rgba(59, 130, 246, 0.15); color: var(--accent); font-weight: 600; }
+
+    .sidebar-footer { padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .dot.running { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.stopped { background: var(--red); }
+    .dot.paused { background: var(--amber); }
+
+    .main { flex: 1; margin-left: 260px; padding: 2rem; max-width: 1200px; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; }
+    .topbar h2 { font-size: 1.5rem; font-weight: 700; }
+    .topbar p { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem; }
+
+    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.65rem 1.2rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; color: #fff; transition: opacity 0.2s, background 0.2s;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-start { background: var(--green); }
+    .btn-stop { background: var(--red); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-hover); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+    .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .card-value { font-size: 1.25rem; font-weight: 700; margin-top: 0.5rem; word-break: break-word; }
+    .card-value.sm { font-size: 0.98rem; font-weight: 500; }
+
+    .badge { display: inline-flex; align-items: center; padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .badge.running { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge.stopped { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .badge.paused { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .form-grid { display: grid; gap: 1rem; max-width: 560px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .form-group input {
+      width: 100%; padding: 0.7rem 0.9rem; background: var(--bg-main); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text-main); font-size: 0.95rem;
+    }
+    .form-group input:focus { outline: none; border-color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .st-ok { color: #34d399; font-weight: 700; }
+    .st-warn { color: #fbbf24; font-weight: 700; }
+    .st-err { color: #f87171; font-weight: 700; }
+
+    .alert-box {
+      padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border); background: rgba(59, 130, 246, 0.08);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;
+    }
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--bg-card); border: 1px solid var(--accent);
+      padding: 0.85rem 1.25rem; border-radius: 10px; font-size: 0.9rem; display: none; z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      body { flex-direction: column; }
+      .main { margin-left: 0; padding: 1.25rem; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
-
-  <!-- Barra superior de navegación -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center font-bold text-sm shrink-0">
-          CP
-        </div>
-        <div class="truncate">
-          <p class="text-sm font-bold text-slate-900 truncate">Cita Previa IA · Extranjería</p>
-          <p class="text-[11px] text-slate-500 truncate">Asistente guiado y monitorización autorizada</p>
-        </div>
-      </div>
-
-      <!-- Selector de vista principal -->
-      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0" aria-label="Navegación principal">
-        <button id="navAssistant" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm">
-          Asistente y Reserva
-        </button>
-        <button id="navAdmin" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-          Panel Admin
-        </button>
-      </nav>
-
-      <!-- Estado conexión + Notificaciones -->
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="authBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          Modo Demo
-        </span>
-        <button id="btnOpenNotifs" type="button" class="relative p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700" title="Notificaciones">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
-          </svg>
-          <span id="notifDot" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-700 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-        </button>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">SC</div>
+      <div class="brand-text">
+        <h1>SALAMANCA<br/>CITA MONITOR</h1>
+        <span>Official Portal Watcher</span>
       </div>
     </div>
-  </header>
 
-  <!-- Aviso legal permanente sobre datos sensibles y NO fabricación de citas -->
-  <div class="bg-amber-50 border-b border-amber-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
-      <p>
-        <strong>Seguridad y veracidad:</strong> Nunca introduzca NIE/PASAPORTE, contraseñas ni datos sensibles aquí. Este asistente <strong>no inventa citas disponibles</strong> ni sortea CAPTCHAs. La confirmación oficial solo ocurre en el portal del Gobierno.
-      </p>
-      <a href="https://icp.administracionelectronica.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer"
-         class="font-semibold underline text-brand-800 hover:text-brand-900 shrink-0">
-        Abrir portal oficial →
-      </a>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="nav-btn" onclick="switchTab('availability', this)">Availability Panel</button>
+      <button class="nav-btn" onclick="switchTab('email', this)">Email Settings</button>
+      <button class="nav-btn" onclick="switchTab('history', this)">Monitoring History</button>
+      <button class="nav-btn" onclick="switchTab('compliance', this)">Compliance &amp; Rules</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><span id="sidebarDot" class="dot stopped"></span><span id="sidebarStatus">STOPPED</span></div>
+      <div style="margin-top: 0.35rem;">Background service stays active if browser closes.</div>
     </div>
-  </div>
+  </aside>
 
-  <!-- Contenedor principal -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2>SALAMANCA CITA MONITOR</h2>
+        <p>POLICIA – TOMA DE HUELLAS (EXPEDICIÓN DE TARJETA) &bull; Salamanca, Spain</p>
+      </div>
+      <div class="controls">
+        <button id="btnStart" class="btn btn-start" onclick="startBot()">Start Monitoring</button>
+        <button id="btnStop" class="btn btn-stop" onclick="stopBot()">Stop Monitoring</button>
+        <button class="btn btn-primary" onclick="manualCheck()">Check Now</button>
+      </div>
+    </header>
 
-    <!-- ========================================================= -->
-    <!-- VISTA 1: ASISTENTE DE CLIENTE Y RESERVA GUIADA              -->
-    <!-- ========================================================= -->
-    <section id="viewAssistant" class="space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Columna izquierda: Chatbot en español -->
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-            <div>
-              <h1 class="text-base font-bold text-slate-900">Chatbot Cita Previa (Español)</h1>
-              <p class="text-xs text-slate-500">Consulta de requisitos, estado de backend y guía oficial</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              En línea
-            </span>
-          </div>
-
-          <!-- Selectores rápidos de Provincia y Trámite -->
-          <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="provinceSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Provincia</label>
-              <select id="provinceSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-                <option value="Madrid">Madrid</option>
-                <option value="Barcelona">Barcelona</option>
-                <option value="Valencia">Valencia</option>
-                <option value="Málaga">Málaga</option>
-                <option value="Sevilla">Sevilla</option>
-              </select>
-            </div>
-            <div>
-              <label for="procedureSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Trámite</label>
-              <select id="procedureSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
-                <option value="Toma de huellas (expedición de TIE)">Toma de huellas (expedición de TIE)</option>
-                <option value="Expedición de TIE">Expedición de TIE</option>
-                <option value="Asignación de NIE">Asignación de NIE</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Historial del chat -->
-          <div id="chatMessages" class="chat-scroll p-5 space-y-3 h-[380px] overflow-y-auto bg-white"></div>
-
-          <!-- Acciones rápidas -->
-          <div class="px-5 py-2.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap gap-2">
-            <button type="button" data-quick="process" class="quick-btn text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-medium">
-              Explicar proceso
-            </button>
-            <button type="button" data-quick="check" class="quick-btn text-xs px-3 py-1.5 rounded-lg border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold">
-              Consultar disponibilidad
-            </button>
-            <button type="button" data-quick="link" class="quick-btn text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-medium">
-              Enlace oficial
-            </button>
-          </div>
-
-          <!-- Entrada de mensaje -->
-          <form id="chatForm" class="p-3 border-t border-slate-200 flex gap-2 bg-white">
-            <input id="chatInput" type="text" autocomplete="off"
-              placeholder="Escribe tu pregunta (ej. ¿Qué documentos necesito para toma de huellas?)..."
-              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shrink-0">
-              Enviar
-            </button>
-          </form>
+    <section id="tab-dashboard" class="tab-section active">
+      <div class="grid">
+        <div class="card">
+          <div class="card-label">Bot Status</div>
+          <div class="card-value"><span id="botStatus" class="badge stopped">STOPPED</span></div>
         </div>
-
-        <!-- Columna derecha: Asistente guiado de reserva + Estado de disponibilidad -->
-        <div class="lg:col-span-6 space-y-6">
-
-          <!-- Tarjeta de estado de disponibilidad (sin fabricar huecos) -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Verificación de disponibilidad</p>
-                <h2 id="statusTitle" class="text-lg font-bold text-slate-900 mt-0.5">Sin verificación en vivo</h2>
-                <p id="statusDesc" class="text-xs text-slate-600 mt-1">
-                  Conecta un endpoint backend autorizado o registra eventos en Firestore para mostrar resultados reales. Nunca se inventan citas.
-                </p>
-              </div>
-              <span id="statusPill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                Conectar backend oficial
-              </span>
-            </div>
-
-            <div class="mt-4 flex flex-wrap items-center gap-2.5">
-              <button id="btnCheckAvailability" type="button" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold">
-                Verificar ahora
-              </button>
-              <button id="btnAddWatchlist" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold">
-                Añadir a mi vigilancia
-              </button>
-              <a href="https://icp.administracionelectronica.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer"
-                 class="px-4 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs sm:text-sm font-semibold">
-                Ir al portal ICP →
-              </a>
-            </div>
-          </div>
-
-          <!-- Asistente guiado paso a paso -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-base font-bold text-slate-900">Guía paso a paso de reserva</h2>
-                <p class="text-xs text-slate-500">Completa tus datos sensibles y el CAPTCHA directamente en el portal oficial</p>
-              </div>
-              <span id="stepIndicator" class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg">Paso 1 / 5</span>
-            </div>
-
-            <!-- Barra de progreso -->
-            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-              <div id="stepProgress" class="bg-brand-700 h-full transition-all duration-300" style="width: 20%"></div>
-            </div>
-
-            <!-- Contenido del paso activo -->
-            <div id="stepContent" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-sm"></div>
-
-            <!-- Checklist no sensible -->
-            <div class="space-y-2">
-              <p class="text-xs font-semibold text-slate-700">Lista de comprobación previa (sin datos sensibles):</p>
-              <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" class="checklist-item rounded border-slate-300 text-brand-700" />
-                He verificado la provincia y el trámite exacto en la sede electrónica.
-              </label>
-              <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" class="checklist-item rounded border-slate-300 text-brand-700" />
-                Tengo preparados mi pasaporte/resguardo original y tasa (si aplica) para introducirlos en el portal oficial.
-              </label>
-              <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" class="checklist-item rounded border-slate-300 text-brand-700" />
-                Entiendo que resolveré el CAPTCHA y confirmaré la cita personalmente en el sitio oficial.
-              </label>
-            </div>
-
-            <!-- Resumen no sensible -->
-            <div class="rounded-xl border border-slate-200 p-3.5 bg-white">
-              <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
-                <span class="font-semibold text-slate-700">Resumen de revisión (no sensible)</span>
-                <span class="text-amber-700 font-medium">Sin confirmación oficial</span>
-              </div>
-              <p id="reviewSummary" class="text-xs text-slate-600"></p>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button id="btnPrevStep" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
-                Anterior
-              </button>
-              <button id="btnNextStep" type="button" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold">
-                Siguiente paso
-              </button>
-            </div>
-          </div>
+        <div class="card">
+          <div class="card-label">Province</div>
+          <div class="card-value">SALAMANCA</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Procedure</div>
+          <div class="card-value sm">TOMA DE HUELLAS</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Number of Checks</div>
+          <div id="totalChecks" class="card-value">0</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Last Check</div>
+          <div id="lastCheck" class="card-value sm">&mdash;</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Next Scheduled Check</div>
+          <div id="nextCheck" class="card-value sm">&mdash;</div>
+        </div>
+        <div class="card" style="grid-column: span 2;">
+          <div class="card-label">Email Notification Status</div>
+          <div id="emailStatus" class="card-value sm">Not sent yet</div>
         </div>
       </div>
 
-      <!-- Integración no destructiva en sitio existente -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Integración no destructiva en tu web existente</h2>
-            <p class="text-xs text-slate-500">Añade el asistente como widget flotante o sección sin eliminar funciones actuales.</p>
-          </div>
-          <button id="btnCopyEmbed" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800">
-            Copiar fragmento
-          </button>
+      <div class="alert-box">
+        <div>
+          <div class="card-label">Latest System Message</div>
+          <div id="lastMessage" style="margin-top: 0.3rem; font-size: 0.95rem;">Ready to start monitoring.</div>
         </div>
-        <pre id="embedCode" class="bg-slate-900 text-slate-100 text-xs rounded-xl p-4 overflow-x-auto"><code>&lt;!-- Integración no destructiva: al final de &lt;body&gt; --&gt;
-&lt;div id="cita-previa-widget-root" data-official-url="https://icp.administracionelectronica.gob.es/icpplus/index.html"&gt;&lt;/div&gt;
-&lt;script type="module" src="/assets/cita-previa-widget.js" defer&gt;&lt;/script&gt;</code></pre>
-      </section>
+        <a href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none;">Open Official Website &rarr;</a>
+      </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- VISTA 2: PANEL DE ADMINISTRACIÓN                          -->
-    <!-- ========================================================= -->
-    <section id="viewAdmin" class="hidden space-y-6">
-
-      <!-- Subnavegación del Panel Admin -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-2 flex flex-wrap gap-1.5 shadow-sm" id="adminTabs">
-        <button data-tab="bot" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold bg-brand-700 text-white">Bot Overview</button>
-        <button data-tab="citas" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Citas Overview</button>
-        <button data-tab="website" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Website Overview</button>
-        <button data-tab="plan" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Plan Overview</button>
-        <button data-tab="customers" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Customer Management</button>
-        <button data-tab="history" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Monitoring History</button>
-        <button data-tab="notifications" class="admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Notifications Management</button>
-      </div>
-
-      <!-- KPIs superiores -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">Consultas del Bot</p>
-          <p id="kpiConsultas" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Sesión actual + registro</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">Vigilancias activas</p>
-          <p id="kpiWatchlist" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Provincias y trámites</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">Verificaciones en vivo</p>
-          <p id="kpiChecks" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-          <p class="text-[11px] text-amber-700 mt-1">Sin datos inventados</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs text-slate-500">Notificaciones</p>
-          <p id="kpiNotifs" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-1">In-app y cola email</p>
+    <section id="tab-availability" class="tab-section">
+      <div class="card" style="margin-bottom: 1rem;">
+        <div class="card-label">Current Availability Status</div>
+        <div id="availabilitySummary" class="card-value" style="margin-top: 0.6rem;">Waiting for first check...</div>
+        <p id="availabilityDetail" style="color: var(--text-muted); margin-top: 0.6rem; line-height: 1.5;"></p>
+        <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">Go to Official Booking Portal</a>
+          <button class="btn btn-outline" onclick="manualCheck()">Run Single Read-Only Check</button>
         </div>
       </div>
+    </section>
 
-      <!-- Gráficos Chart.js -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Actividad de monitorización (últimos 7 ciclos)</h3>
-          <canvas id="monitoringChart" height="170"></canvas>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Vigilancias por provincia</h3>
-          <canvas id="provinceChart" height="170"></canvas>
+    <section id="tab-email" class="tab-section">
+      <div class="card">
+        <h3 style="margin-bottom: 0.4rem;">Email Notification Settings</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
+          SMTP passwords are loaded strictly from your server's <code>.env</code> file and are never stored in the browser or hardcoded.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Recipient Email Address</label>
+            <input id="inputEmail" type="email" placeholder="elalaouifarouk794@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label>Check Interval (seconds, minimum 180)</label>
+            <input id="inputInterval" type="number" min="180" step="60" value="600" />
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem;">
+            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+            <button class="btn btn-outline" onclick="sendTestEmail()">Send Test Email</button>
+          </div>
         </div>
       </div>
+    </section>
 
-      <!-- Secciones detalladas del Admin -->
-      <div id="adminPanels" class="space-y-6">
-
-        <!-- Bot & Plan & Website Overview -->
-        <div id="panel-bot" class="admin-panel bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h3 class="text-base font-bold text-slate-900">Bot Overview & Configuración de Backend Autorizado</h3>
-          <p class="text-xs text-slate-600">
-            Configura un endpoint de estado propio o Firebase para registrar verificaciones. No se realiza scraping no autorizado ni resolución de CAPTCHA.
-          </p>
-          <form id="backendConfigForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <input id="endpointUrl" type="url" placeholder="https://tu-backend.ejemplo/api/cita-status"
-              class="md:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <button type="submit" class="rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold px-4 py-2">
-              Guardar endpoint
-            </button>
-          </form>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="font-semibold text-slate-800">Website Overview</p>
-              <p class="text-slate-600 mt-1 break-all">https://icp.administracionelectronica.gob.es/icpplus/index.html</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="font-semibold text-slate-800">Plan Overview</p>
-              <p class="text-slate-600 mt-1">Plan Pro · Límite prudente: 1 consulta / 5 min por regla</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="font-semibold text-slate-800">Citas Overview</p>
-              <p class="text-slate-600 mt-1">0 confirmaciones automáticas (siempre manual en sede)</p>
-            </div>
-          </div>
+    <section id="tab-history" class="tab-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h3>Appointment Availability History</h3>
+          <button class="btn btn-outline" onclick="fetchStatus()">Refresh</button>
         </div>
-
-        <!-- Customer Management -->
-        <div id="panel-customers" class="admin-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold text-slate-900">Customer Management (Listas de vigilancia no sensibles)</h3>
-            <span class="text-xs text-slate-500">Sin NIE/PASAPORTE ni contraseñas</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="py-2.5 pr-3">Alias / Correo aviso</th>
-                  <th class="py-2.5 pr-3">Provincia</th>
-                  <th class="py-2.5 pr-3">Trámite</th>
-                  <th class="py-2.5 pr-3">Estado</th>
-                  <th class="py-2.5 text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody id="watchlistTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Status</th>
+                <th>Details</th>
+                <th>Email Sent</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">No checks recorded yet.</td></tr>
+            </tbody>
+          </table>
         </div>
+      </div>
+    </section>
 
-        <!-- Monitoring History -->
-        <div id="panel-history" class="admin-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold text-slate-900">Monitoring History</h3>
-          <div id="historyList" class="space-y-2 text-xs"></div>
-        </div>
-
-        <!-- Notifications Management -->
-        <div id="panel-notifications" class="admin-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h3 class="text-base font-bold text-slate-900">Notifications Management (In-app y cola de correo)</h3>
-          <form id="emailQueueForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <input id="emailTarget" type="email" required placeholder="aviso@cliente.ejemplo"
-              class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <input id="emailSubject" type="text" required placeholder="Asunto (ej. Recordatorio de revisión)"
-              class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <button type="submit" class="rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold px-4 py-2">
-              Encolar aviso email
-            </button>
-          </form>
-          <div id="adminNotifList" class="space-y-2 text-xs"></div>
-        </div>
+    <section id="tab-compliance" class="tab-section">
+      <div class="card" style="line-height: 1.75; color: var(--text-muted);">
+        <h3 style="color: var(--text-main); margin-bottom: 0.75rem;">Legal &amp; Compliance Guarantees</h3>
+        <ul style="padding-left: 1.25rem;">
+          <li>Strictly monitors publicly displayed appointment availability only.</li>
+          <li>Never books appointments, cancels appointments, or submits personal applications.</li>
+          <li>Never bypasses CAPTCHAs, queues, WAF protections, or unauthorized APIs.</li>
+          <li>Automatically pauses monitoring and notifies you if automated access is restricted.</li>
+          <li>Enforces a minimum 180-second interval between checks to respect official servers.</li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <!-- Cajón lateral de notificaciones -->
-  <aside id="notifDrawer" class="hidden fixed inset-0 z-40 bg-slate-900/40 flex justify-end">
-    <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Centro de notificaciones</h3>
-        <button id="btnCloseNotifs" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Cerrar</button>
-      </div>
-      <div id="drawerNotifList" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
-      <div class="p-4 border-t border-slate-200 flex justify-end">
-        <button id="btnClearNotifs" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-          Marcar leídas
-        </button>
-      </div>
-    </div>
-  </aside>
+  <div id="toast" class="toast"></div>
 
-  <!-- Contenedor de toasts -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+  <script>
+    const API_BASE = "";
+    let backendReachable = true;
 
-  <!-- Firebase SDK (modular) + Lógica principal con modo demo seguro -->
-  <script type="module">
-    const OFFICIAL_URL = 'https://icp.administracionelectronica.gob.es/icpplus/index.html';
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
 
-    // Estado en memoria (nunca almacena contraseñas ni documentos sensibles)
-    const state = {
-      mode: 'demo',
-      consultasCount: 1,
-      backendEndpoint: '',
-      currentStep: 0,
-      watchlist: [
-        { id: 'w1', contact: 'usuario.demo@ejemplo.es', province: 'Madrid', procedure: 'Toma de huellas (expedición de TIE)', status: 'Pendiente de backend' },
-        { id: 'w2', contact: 'ana.r@ejemplo.es', province: 'Barcelona', procedure: 'Asignación de NIE', status: 'Pendiente de backend' }
-      ],
-      history: [
-        { time: new Date().toLocaleTimeString('es-ES'), province: 'Madrid', procedure: 'Toma de huellas (expedición de TIE)', result: 'Sin verificación en vivo (conectar backend oficial)' }
-      ],
-      notifications: [
-        { id: 'n1', channel: 'In-app', text: 'Bienvenido al asistente. Recuerda que no se fabrican citas ni se guardan documentos sensibles.', read: false, time: new Date().toLocaleTimeString('es-ES') }
-      ]
-    };
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      btn.classList.add("active");
+    }
 
-    // Inicialización opcional de Firebase si existen variables globales válidas
-    async function initFirebaseSafely() {
+    function renderState(st, history, isRunning) {
+      const rawStatus = st.status || "STOPPED";
+      const badge = document.getElementById("botStatus");
+      const dot = document.getElementById("sidebarDot");
+      badge.textContent = rawStatus;
+      document.getElementById("sidebarStatus").textContent = rawStatus;
+
+      badge.className = "badge";
+      dot.className = "dot";
+      if (rawStatus === "RUNNING") {
+        badge.classList.add("running"); dot.classList.add("running");
+      } else if (rawStatus.includes("PAUSED")) {
+        badge.classList.add("paused"); dot.classList.add("paused");
+      } else {
+        badge.classList.add("stopped"); dot.classList.add("stopped");
+      }
+
+      document.getElementById("totalChecks").textContent = st.total_checks ?? 0;
+      document.getElementById("lastCheck").textContent = st.last_check || "—";
+      document.getElementById("nextCheck").textContent = st.next_check || "—";
+      document.getElementById("emailStatus").textContent = st.last_email_status || "Not sent yet";
+      document.getElementById("lastMessage").textContent = st.last_message || "Ready.";
+
+      document.getElementById("btnStart").disabled = Boolean(isRunning);
+      document.getElementById("btnStop").disabled = !Boolean(isRunning);
+
+      const emailInput = document.getElementById("inputEmail");
+      const intInput = document.getElementById("inputInterval");
+      if (document.activeElement !== emailInput && st.notify_email) emailInput.value = st.notify_email;
+      if (document.activeElement !== intInput && st.check_interval_seconds) intInput.value = st.check_interval_seconds;
+
+      const latest = history[0];
+      if (latest) {
+        document.getElementById("availabilitySummary").textContent = latest.status;
+        document.getElementById("availabilityDetail").textContent = `${latest.details} (Last checked: ${latest.checked_at})`;
+      }
+
+      const tbody = document.getElementById("historyBody");
+      if (!history.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">No checks recorded yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = history.map(r => {
+          let cls = "";
+          if (r.status === "POSSIBLE_AVAILABILITY") cls = "st-ok";
+          else if (r.status === "PAUSED_RESTRICTED") cls = "st-warn";
+          else if (r.status === "ERROR") cls = "st-err";
+          return `<tr>
+            <td>${r.checked_at}</td>
+            <td class="${cls}">${r.status}</td>
+            <td>${r.details || ""}</td>
+            <td>${r.notified ? "YES" : "NO"}</td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    async function fetchStatus() {
       try {
-        if (typeof window.__firebase_config === 'string' && window.__firebase_config.trim().startsWith('{')) {
-          const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-          const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
-          const { getFirestore } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-
-          const cfg = JSON.parse(window.__firebase_config);
-          const app = initializeApp(cfg);
-          const auth = getAuth(app);
-          getFirestore(app);
-
-          if (window.__initial_auth_token) {
-            await signInWithCustomToken(auth, window.__initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          state.mode = 'firebase';
-          const badge = document.getElementById('authBadge');
-          badge.className = 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Firebase Auth';
+        const res = await fetch(`${API_BASE}/api/status`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        backendReachable = true;
+        renderState(data.state || {}, data.history || [], data.is_running);
+      } catch (e) {
+        if (backendReachable) {
+          backendReachable = false;
+          renderState({
+            status: "STOPPED",
+            last_message: "Backend offline. Start the Flask server (python app.py) for live monitoring.",
+            notify_email: "elalaouifarouk794@gmail.com",
+            check_interval_seconds: 600
+          }, [], false);
         }
-      } catch (err) {
-        console.warn('Modo demo activo (sin config Firebase válida):', err?.message || err);
       }
     }
 
-    // Utilidad de Toast (sin alert())
-    function showToast(message) {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'toast-enter bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-slate-700';
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
-    }
-
-    // Pasos de la guía oficial
-    const STEPS = [
-      { title: '1. Acceso a la sede electrónica', body: 'Abre el portal oficial ICP y selecciona la provincia correspondiente a tu domicilio o centro de tramitación.' },
-      { title: '2. Selección del trámite', body: 'Elige el procedimiento exacto (por ejemplo, Toma de huellas, Expedición de TIE o Asignación de NIE) y revisa la información previa.' },
-      { title: '3. Datos personales en el portal oficial', body: 'Introduce tu NIE/Pasaporte y datos de contacto directamente en la web del Gobierno. Este asistente nunca los solicita ni los guarda.' },
-      { title: '4. CAPTCHA y confirmación manual', body: 'Completa el CAPTCHA y verifica los datos de oficina, fecha y hora. Solo el resguardo oficial confirma la cita.' },
-      { title: '5. Descarga del justificante', body: 'Guarda o imprime el PDF oficial de la sede electrónica y registra el recordatorio en tu calendario.' }
-    ];
-
-    function renderStep() {
-      const s = STEPS[state.currentStep];
-      document.getElementById('stepIndicator').textContent = `Paso ${state.currentStep + 1} / ${STEPS.length}`;
-      document.getElementById('stepProgress').style.width = `${((state.currentStep + 1) / STEPS.length) * 100}%`;
-      document.getElementById('stepContent').innerHTML = `<p class="font-bold text-slate-900">${s.title}</p><p class="text-slate-600">${s.body}</p>`;
-      document.getElementById('btnPrevStep').disabled = state.currentStep === 0;
-      document.getElementById('btnNextStep').textContent = state.currentStep === STEPS.length - 1 ? 'Reiniciar guía' : 'Siguiente paso';
-      updateReviewSummary();
-    }
-
-    function updateReviewSummary() {
-      const prov = document.getElementById('provinceSelect').value;
-      const proc = document.getElementById('procedureSelect').value;
-      const checked = document.querySelectorAll('.checklist-item:checked').length;
-      document.getElementById('reviewSummary').textContent =
-        `Provincia: ${prov} · Trámite: ${proc} · Checklist: ${checked}/3 · Portal: ${OFFICIAL_URL}`;
-    }
-
-    // Chatbot en español
-    function appendChatMessage(sender, text) {
-      const box = document.getElementById('chatMessages');
-      const isBot = sender === 'bot';
-      const wrap = document.createElement('div');
-      wrap.className = `flex ${isBot ? 'justify-start' : 'justify-end'}`;
-      const bubble = document.createElement('div');
-      bubble.className = isBot
-        ? 'max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-100 text-slate-800 px-4 py-2.5 text-sm whitespace-pre-line'
-        : 'max-w-[85%] rounded-2xl rounded-tr-sm bg-brand-700 text-white px-4 py-2.5 text-sm whitespace-pre-line';
-      bubble.textContent = text;
-      wrap.appendChild(bubble);
-      box.appendChild(wrap);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function handleBotAction(type, customText = '') {
-      const prov = document.getElementById('provinceSelect').value;
-      const proc = document.getElementById('procedureSelect').value;
-      state.consultasCount += 1;
-
-      if (customText) appendChatMessage('user', customText);
-
-      if (type === 'process') {
-        appendChatMessage('bot', `Para ${proc} en ${prov}:\n1. Entra en la sede oficial.\n2. Revisa requisitos y tasas.\n3. Rellena tus datos sensibles y el CAPTCHA allí mismo.\n4. Descarga el justificante oficial.`);
-      } else if (type === 'link') {
-        appendChatMessage('bot', `Enlace oficial de Cita Previa:\n${OFFICIAL_URL}\nRecuerda que nunca se confirma una cita sin el resguardo oficial.`);
-      } else if (type === 'check') {
-        runAvailabilityCheck();
-        appendChatMessage('bot', `Estado para ${prov} (${proc}): Sin verificación en vivo — Conectar backend oficial${state.backendEndpoint ? ' (' + state.backendEndpoint + ')' : ''}. Nunca se inventan huecos disponibles.`);
-      } else {
-        appendChatMessage('bot', `He anotado tu consulta sobre ${prov} (${proc}). Por seguridad, no introduzcas NIE/Pasaporte aquí. Usa el enlace oficial: ${OFFICIAL_URL}`);
+    async function startBot() {
+      try {
+        const res = await fetch(`${API_BASE}/api/start`, { method: "POST" });
+        const data = await res.json();
+        showToast(data.message || "Started");
+        fetchStatus();
+      } catch {
+        showToast("Backend unreachable. Start app.py first.");
       }
-      renderAdminMetrics();
     }
 
-    // Verificación de disponibilidad (sin fabricar citas)
-    async function runAvailabilityCheck() {
-      const prov = document.getElementById('provinceSelect').value;
-      const proc = document.getElementById('procedureSelect').value;
-      const titleEl = document.getElementById('statusTitle');
-      const descEl = document.getElementById('statusDesc');
-      const pillEl = document.getElementById('statusPill');
-
-      let resultText = 'Sin verificación en vivo / Conectar backend oficial';
-
-      if (state.backendEndpoint) {
-        try {
-          const resp = await fetch(`${state.backendEndpoint}?province=${encodeURIComponent(prov)}&procedure=${encodeURIComponent(proc)}`);
-          if (resp.ok) {
-            const data = await resp.json();
-            resultText = data?.summary || 'Respuesta recibida del backend oficial';
-            titleEl.textContent = resultText;
-            pillEl.textContent = 'Backend conectado';
-            pillEl.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          } else {
-            throw new Error(`HTTP ${resp.status}`);
-          }
-        } catch (err) {
-          resultText = `Sin verificación en vivo (${err.message})`;
-          titleEl.textContent = 'Sin verificación en vivo';
-          pillEl.textContent = 'Conectar backend oficial';
-          pillEl.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
-        }
-      } else {
-        titleEl.textContent = 'Sin verificación en vivo';
-        pillEl.textContent = 'Conectar backend oficial';
+    async function stopBot() {
+      try {
+        const res = await fetch(`${API_BASE}/api/stop`, { method: "POST" });
+        const data = await res.json();
+        showToast(data.message || "Stopped");
+        fetchStatus();
+      } catch {
+        showToast("Backend unreachable. Start app.py first.");
       }
-
-      descEl.textContent = `Última consulta: ${prov} · ${proc}. Nunca se fabrican citas disponibles.`;
-
-      state.history.unshift({
-        time: new Date().toLocaleTimeString('es-ES'),
-        province: prov,
-        procedure: proc,
-        result: resultText
-      });
-      pushNotification('In-app', `Revisión registrada para ${prov} (${proc}): ${resultText}`);
-      renderHistory();
-      renderCharts();
-      renderAdminMetrics();
-      showToast('Revisión registrada en el historial.');
     }
 
-    function pushNotification(channel, text) {
-      state.notifications.unshift({
-        id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        channel,
-        text,
-        read: false,
-        time: new Date().toLocaleTimeString('es-ES')
-      });
-      renderNotifications();
+    async function manualCheck() {
+      showToast("Running a single read-only check...");
+      try {
+        const res = await fetch(`${API_BASE}/api/check-now`, { method: "POST" });
+        const data = await res.json();
+        showToast(data.message || "Check complete");
+        fetchStatus();
+      } catch {
+        showToast("Backend unreachable. Start app.py first.");
+      }
     }
 
-    function renderNotifications() {
-      const unread = state.notifications.filter(n => !n.read).length;
-      document.getElementById('notifDot').textContent = String(unread);
-
-      const markup = state.notifications.map(n => `
-        <div class="p-3 rounded-xl border ${n.read ? 'border-slate-100 bg-slate-50' : 'border-brand-200 bg-brand-50/50'}">
-          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-            <span class="font-semibold text-slate-700">${n.channel}</span>
-            <span>${n.time}</span>
-          </div>
-          <p class="text-slate-800">${n.text}</p>
-        </div>
-      `).join('');
-
-      document.getElementById('drawerNotifList').innerHTML = markup;
-      document.getElementById('adminNotifList').innerHTML = markup;
-    }
-
-    function renderWatchlist() {
-      const tbody = document.getElementById('watchlistTableBody');
-      tbody.innerHTML = state.watchlist.map(item => `
-        <tr>
-          <td class="py-2.5 pr-3 font-medium text-slate-800">${item.contact}</td>
-          <td class="py-2.5 pr-3 text-slate-600">${item.province}</td>
-          <td class="py-2.5 pr-3 text-slate-600">${item.procedure}</td>
-          <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${item.status}</span></td>
-          <td class="py-2.5 text-right">
-            <button data-remove="${item.id}" class="remove-watch text-rose-600 hover:underline font-semibold">Quitar</button>
-          </td>
-        </tr>
-      `).join('');
-
-      tbody.querySelectorAll('.remove-watch').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.watchlist = state.watchlist.filter(w => w.id !== btn.dataset.remove);
-          renderWatchlist();
-          renderCharts();
-          renderAdminMetrics();
+    async function saveSettings() {
+      const payload = {
+        notify_email: document.getElementById("inputEmail").value.trim(),
+        check_interval_seconds: parseInt(document.getElementById("inputInterval").value, 10)
+      };
+      try {
+        const res = await fetch(`${API_BASE}/api/settings`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
         });
-      });
-    }
-
-    function renderHistory() {
-      document.getElementById('historyList').innerHTML = state.history.map(h => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-semibold text-slate-900">${h.province}</span> · <span class="text-slate-600">${h.procedure}</span>
-            <p class="text-slate-700 mt-0.5">${h.result}</p>
-          </div>
-          <span class="text-slate-400">${h.time}</span>
-        </div>
-      `).join('');
-    }
-
-    function renderAdminMetrics() {
-      document.getElementById('kpiConsultas').textContent = String(state.consultasCount);
-      document.getElementById('kpiWatchlist').textContent = String(state.watchlist.length);
-      document.getElementById('kpiChecks').textContent = String(state.history.length);
-      document.getElementById('kpiNotifs').textContent = String(state.notifications.length);
-    }
-
-    // Gráficos Chart.js
-    let monitoringChartInstance = null;
-    let provinceChartInstance = null;
-
-    function renderCharts() {
-      const mCtx = document.getElementById('monitoringChart').getContext('2d');
-      const pCtx = document.getElementById('provinceChart').getContext('2d');
-
-      const labels = ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6', 'Actual'];
-      const series = [1, 1, 2, 1, 2, 1, state.history.length];
-
-      if (monitoringChartInstance) monitoringChartInstance.destroy();
-      monitoringChartInstance = new Chart(mCtx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Revisiones registradas',
-            data: series,
-            borderColor: '#1e40af',
-            backgroundColor: 'rgba(30, 64, 175, 0.12)',
-            fill: true,
-            tension: 0.35
-          }]
-        },
-        options: { responsive: true, plugins: { legend: { display: false } } }
-      });
-
-      const provinces = ['Madrid', 'Barcelona', 'Valencia', 'Málaga', 'Sevilla'];
-      const counts = provinces.map(p => state.watchlist.filter(w => w.province === p).length);
-
-      if (provinceChartInstance) provinceChartInstance.destroy();
-      provinceChartInstance = new Chart(pCtx, {
-        type: 'bar',
-        data: {
-          labels: provinces,
-          datasets: [{
-            label: 'Vigilancias',
-            data: counts,
-            backgroundColor: '#2563eb',
-            borderRadius: 8
-          }]
-        },
-        options: { responsive: true, plugins: { legend: { display: false } } }
-      });
-    }
-
-    // Eventos de UI
-    document.getElementById('navAssistant').addEventListener('click', () => {
-      document.getElementById('viewAssistant').classList.remove('hidden');
-      document.getElementById('viewAdmin').classList.add('hidden');
-      document.getElementById('navAssistant').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm';
-      document.getElementById('navAdmin').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-    });
-
-    document.getElementById('navAdmin').addEventListener('click', () => {
-      document.getElementById('viewAdmin').classList.remove('hidden');
-      document.getElementById('viewAssistant').classList.add('hidden');
-      document.getElementById('navAdmin').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm';
-      document.getElementById('navAssistant').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-      renderCharts();
-    });
-
-    document.querySelectorAll('.admin-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.admin-tab').forEach(b => b.className = 'admin-tab px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100');
-        btn.className = 'admin-tab px-3 py-2 rounded-xl text-xs font-semibold bg-brand-700 text-white';
-
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
-        const map = {
-          bot: 'panel-bot',
-          citas: 'panel-bot',
-          website: 'panel-bot',
-          plan: 'panel-bot',
-          customers: 'panel-customers',
-          history: 'panel-history',
-          notifications: 'panel-notifications'
-        };
-        document.getElementById(map[tab] || 'panel-bot').classList.remove('hidden');
-      });
-    });
-
-    document.getElementById('provinceSelect').addEventListener('change', updateReviewSummary);
-    document.getElementById('procedureSelect').addEventListener('change', updateReviewSummary);
-    document.querySelectorAll('.checklist-item').forEach(cb => cb.addEventListener('change', updateReviewSummary));
-
-    document.getElementById('btnPrevStep').addEventListener('click', () => {
-      if (state.currentStep > 0) { state.currentStep -= 1; renderStep(); }
-    });
-    document.getElementById('btnNextStep').addEventListener('click', () => {
-      state.currentStep = state.currentStep < STEPS.length - 1 ? state.currentStep + 1 : 0;
-      renderStep();
-    });
-
-    document.querySelectorAll('.quick-btn').forEach(btn => {
-      btn.addEventListener('click', () => handleBotAction(btn.dataset.quick));
-    });
-
-    document.getElementById('chatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = '';
-      const lower = val.toLowerCase();
-      if (lower.includes('disponib') || lower.includes('cita') || lower.includes('hueco')) {
-        handleBotAction('check', val);
-      } else if (lower.includes('enlace') || lower.includes('url') || lower.includes('web')) {
-        handleBotAction('link', val);
-      } else if (lower.includes('proceso') || lower.includes('paso') || lower.includes('requisito')) {
-        handleBotAction('process', val);
-      } else {
-        handleBotAction('general', val);
+        const data = await res.json();
+        showToast(data.message || "Settings saved");
+        fetchStatus();
+      } catch {
+        showToast("Backend unreachable. Start app.py first.");
       }
-    });
+    }
 
-    document.getElementById('btnCheckAvailability').addEventListener('click', runAvailabilityCheck);
+    async function sendTestEmail() {
+      showToast("Sending test email...");
+      try {
+        const res = await fetch(`${API_BASE}/api/test-email`, { method: "POST" });
+        const data = await res.json();
+        showToast(data.message || "Test email attempted");
+        fetchStatus();
+      } catch {
+        showToast("Backend unreachable. Start app.py first.");
+      }
+    }
 
-    document.getElementById('btnAddWatchlist').addEventListener('click', () => {
-      const prov = document.getElementById('provinceSelect').value;
-      const proc = document.getElementById('procedureSelect').value;
-      state.watchlist.unshift({
-        id: 'w-' + Date.now(),
-        contact: 'sesion.actual@ejemplo.es',
-        province: prov,
-        procedure: proc,
-        status: 'Pendiente de backend'
-      });
-      renderWatchlist();
-      renderCharts();
-      renderAdminMetrics();
-      pushNotification('In-app', `Añadida vigilancia: ${prov} · ${proc}.`);
-      showToast('Añadido a la lista de vigilancia.');
-    });
-
-    document.getElementById('backendConfigForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.backendEndpoint = document.getElementById('endpointUrl').value.trim();
-      showToast(state.backendEndpoint ? 'Endpoint guardado en sesión.' : 'Endpoint limpiado.');
-    });
-
-    document.getElementById('emailQueueForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const target = document.getElementById('emailTarget').value.trim();
-      const subject = document.getElementById('emailSubject').value.trim();
-      pushNotification('Email (cola)', `Para ${target}: ${subject}`);
-      e.target.reset();
-      renderAdminMetrics();
-      showToast('Aviso encolado para envío vía backend.');
-    });
-
-    document.getElementById('btnOpenNotifs').addEventListener('click', () => document.getElementById('notifDrawer').classList.remove('hidden'));
-    document.getElementById('btnCloseNotifs').addEventListener('click', () => document.getElementById('notifDrawer').classList.add('hidden'));
-    document.getElementById('btnClearNotifs').addEventListener('click', () => {
-      state.notifications.forEach(n => { n.read = true; });
-      renderNotifications();
-    });
-
-    document.getElementById('btnCopyEmbed').addEventListener('click', () => {
-      const text = document.getElementById('embedCode').innerText;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast('Fragmento copiado.'); } catch (_) {}
-      ta.remove();
-    });
-
-    // Arranque inicial
-    appendChatMessage('bot', '¡Hola! Soy tu asistente de Cita Previa. Indica tu provincia y trámite, consulta el proceso o revisa el estado de verificación. Nunca invento citas ni solicito datos sensibles.');
-    renderStep();
-    renderWatchlist();
-    renderHistory();
-    renderNotifications();
-    renderAdminMetrics();
-    renderCharts();
-    initFirebaseSafely();
+    fetchStatus();
+    setInterval(fetchStatus, 5000);
   </script>
 </body>
 </html>

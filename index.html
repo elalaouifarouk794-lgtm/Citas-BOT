@@ -3,583 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SALAMANCA CITA MONITOR AI — Editorial Atelier</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Salamanca Cita Monitor AI — 2026 Web Overview</title>
   <style>
     :root {
-      --paper: #faf6f0;
-      --paper-elev: #ffffff;
-      --sand: #efe7dc;
-      --ink: #171412;
-      --ink-soft: #5c534b;
-      --rule: #d9cfc2;
-      --hermes: #f37021;
-      --hermes-deep: #c9530c;
-      --hermes-tint: rgba(243, 112, 33, 0.10);
-      --ok: #1b6b4a;
-      --warn: #a65c00;
-      --err: #a62626;
-      --radius: 2px;
+      --bg: #050814;
+      --panel: rgba(13, 19, 38, 0.78);
+      --border: rgba(125, 211, 252, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a855f7;
+      --blue: #3b82f6;
+      --emerald: #10b981;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; text-decoration: none; }
-
-    /* Top Editorial Ribbon */
-    .ribbon {
-      background: var(--ink);
-      color: var(--paper);
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 9px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 30%, rgba(251, 113, 133, 0.12), transparent 35%),
+        radial-gradient(circle at 15% 75%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
     }
-    .ribbon-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hermes); display: inline-block; margin-right: 8px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      margin-bottom: 28px;
+    }
+    .title-grad {
+      margin: 0;
+      font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--rose));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .btn.primary {
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      color: #04101c;
+      border: none;
+    }
 
-    /* Header */
-    .header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(250, 246, 240, 0.92);
+    /* Live KPI Strip */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--rule);
-      padding: 16px 28px;
+    }
+    .kpi small { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+    .kpi strong { display: block; font-size: 1.25rem; margin-top: 6px; }
+
+    /* 2026 5-Trends Radial Overview */
+    .hub-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+    .core-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(16, 26, 56, 0.92), rgba(26, 17, 48, 0.92));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 24px;
+      padding: 26px;
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 20px;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.12);
     }
-    .brand { display: flex; flex-direction: column; }
-    .brand-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.55rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1; }
-    .brand-sub { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--hermes-deep); margin-top: 4px; font-weight: 600; }
-
-    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-btn {
-      background: transparent; border: 1px solid transparent; color: var(--ink-soft);
-      font-size: 0.76rem; letter-spacing: 0.11em; text-transform: uppercase;
-      padding: 9px 13px; cursor: pointer; font-weight: 600; transition: 0.18s ease;
+    .core-year {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--violet), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
-    .nav-btn:hover { color: var(--ink); border-bottom-color: var(--hermes); }
-    .nav-btn.active { color: var(--ink); border-bottom: 2px solid var(--hermes); }
-
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .portal-link {
-      border: 1px solid var(--ink); padding: 9px 15px; font-size: 0.74rem;
-      letter-spacing: 0.13em; text-transform: uppercase; font-weight: 600; transition: 0.18s ease;
+    .trend-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .portal-link:hover { background: var(--hermes); border-color: var(--hermes); color: #fff; }
-
-    /* Hero Strip */
-    .hero {
-      max-width: 1280px; margin: 0 auto; padding: 44px 28px 28px;
-      border-bottom: 1px solid var(--rule);
-      display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end;
+    .trend-card:hover {
+      transform: perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-4px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
     }
-    .eyebrow { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--hermes-deep); font-weight: 700; margin-bottom: 10px; }
-    .hero h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 600; line-height: 1.05; margin: 0 0 12px; letter-spacing: 0.02em; }
-    .hero p { color: var(--ink-soft); margin: 0; max-width: 60ch; line-height: 1.65; font-size: 0.94rem; }
-    .hero-meta { border-left: 2px solid var(--hermes); padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
-    .meta-row { display: flex; justify-content: space-between; font-size: 0.82rem; border-bottom: 1px dashed var(--rule); padding-bottom: 6px; }
-    .meta-label { color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7rem; }
-
-    /* Main Container */
-    .container { max-width: 1280px; margin: 0 auto; padding: 32px 28px 72px; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    /* KPI Strip */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--rule); background: var(--paper-elev); margin-bottom: 28px; }
-    .kpi-cell { padding: 22px; border-right: 1px solid var(--rule); }
-    .kpi-cell:last-child { border-right: none; }
-    .kpi-label { font-size: 0.69rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
-    .kpi-val { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.9rem; font-weight: 700; margin-top: 6px; color: var(--ink); line-height: 1.1; }
-    .kpi-sub { font-size: 0.76rem; color: var(--hermes-deep); margin-top: 6px; }
-
-    /* Panels */
-    .panel { background: var(--paper-elev); border: 1px solid var(--rule); padding: 28px; margin-bottom: 24px; }
-    .panel-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin-bottom: 20px; }
-    .panel-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.55rem; font-weight: 600; margin: 0; }
-    .panel-tag { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
-
-    /* Workflow Steps */
-    .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
-    .step { border: 1px solid var(--rule); padding: 14px; background: var(--paper); }
-    .step-num { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.4rem; color: var(--hermes); font-weight: 700; }
-    .step-txt { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.45; margin-top: 4px; }
-
-    /* Forms */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-    label { display: block; font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 6px; }
-    input[type="text"], input[type="email"], input[type="number"] {
-      width: 100%; padding: 11px 13px; border: 1px solid var(--rule); background: var(--paper);
-      color: var(--ink); font-family: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.15s;
+    .trend-card[data-c="emerald"] { border-color: rgba(16, 185, 129, 0.5); }
+    .trend-card[data-c="amber"]   { border-color: rgba(251, 191, 36, 0.5); }
+    .trend-card[data-c="rose"]    { border-color: rgba(251, 113, 133, 0.5); }
+    .trend-card[data-c="violet"]  { border-color: rgba(168, 85, 247, 0.5); }
+    .trend-card[data-c="blue"]    { border-color: rgba(59, 130, 246, 0.5); }
+    .badge-num {
+      display: inline-flex; width: 34px; height: 34px; border-radius: 50%;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.08); margin-bottom: 12px;
     }
-    input:focus { border-color: var(--hermes); }
-    .check-row { display: flex; align-items: center; gap: 9px; margin: 10px 0; font-size: 0.86rem; color: var(--ink); }
-    .check-row input { width: auto; margin: 0; accent-color: var(--hermes); }
+    .trend-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .trend-card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
 
-    /* Buttons */
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
-    button.btn-hermes {
-      background: var(--hermes); color: #fff; border: 1px solid var(--hermes);
-      padding: 11px 20px; font-size: 0.76rem; letter-spacing: 0.15em; text-transform: uppercase;
-      font-weight: 700; cursor: pointer; transition: 0.18s ease;
+    /* Bottom Outcomes Bar (from image) */
+    .outcomes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 16, 34, 0.65);
     }
-    button.btn-hermes:hover { background: var(--hermes-deep); border-color: var(--hermes-deep); }
-    button.btn-outline {
-      background: transparent; color: var(--ink); border: 1px solid var(--ink);
-      padding: 11px 18px; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase;
-      font-weight: 600; cursor: pointer; transition: 0.18s ease;
-    }
-    button.btn-outline:hover { background: var(--sand); }
-    button.btn-danger {
-      background: transparent; color: var(--err); border: 1px solid var(--err);
-      padding: 11px 18px; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase;
-      font-weight: 700; cursor: pointer;
-    }
-    button.btn-danger:hover { background: rgba(166, 38, 38, 0.08); }
+    .outcome { padding: 18px 14px; text-align: center; border-right: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.86rem; color: var(--text); }
+    .outcome:last-child { border-right: none; }
+    .outcome span { display: block; font-size: 1.2rem; margin-bottom: 6px; }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th { text-align: left; font-size: 0.69rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--ink); padding: 10px 10px; }
-    td { padding: 12px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-    .demo-pill { display: inline-block; background: var(--hermes-tint); color: var(--hermes-deep); border: 1px solid var(--hermes); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; padding: 2px 7px; text-transform: uppercase; }
-    .muted { color: var(--ink-soft); font-size: 0.86rem; }
-
-    /* Toast */
     .toast {
-      position: fixed; right: 24px; bottom: 24px; z-index: 100;
-      background: var(--ink); color: var(--paper); border-left: 4px solid var(--hermes);
-      padding: 14px 18px; font-size: 0.85rem; max-width: 400px; display: none;
-      box-shadow: 0 12px 30px rgba(23, 20, 18, 0.22);
+      position: fixed; right: 20px; bottom: 20px; z-index: 99;
+      background: #0f172a; color: #fff; border: 1px solid var(--cyan);
+      padding: 12px 16px; border-radius: 12px; display: none; max-width: 380px;
     }
-
-    @media (max-width: 980px) {
-      .hero { grid-template-columns: 1fr; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .steps { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 640px) {
-      .header { padding: 14px 16px; }
-      .container { padding: 20px 16px 56px; }
-      .kpi-grid, .steps { grid-template-columns: 1fr; }
-      .kpi-cell { border-right: none; border-bottom: 1px solid var(--rule); }
-    }
+    @media (max-width: 720px) { .outcomes { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
-  <div class="ribbon">
-    <div><span class="ribbon-dot"></span>SALAMANCA CITA MONITOR AI — ASSISTED MONITORING EDITION</div>
-    <div id="ribbon-status">SYSTEM: INITIALIZING</div>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 class="title-grad">5 NEW TRENDS IN WEB DESIGN</h1>
+        <div class="sub">Innovate · Engage · Inspire — Salamanca Cita Monitor AI Overview</div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btn-check">Manual Check</button>
+        <button class="btn" id="btn-toggle">Toggle Monitor</button>
+        <a class="btn" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">Official Portal</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><small>Monitor State</small><strong id="kpi-state">Loading...</strong></div>
+      <div class="kpi"><small>Latest Portal Status</small><strong id="kpi-status">Pending</strong></div>
+      <div class="kpi"><small>Last Check (UTC)</small><strong id="kpi-time">Never</strong></div>
+      <div class="kpi"><small>SMTP Alerts</small><strong id="kpi-smtp">Checking</strong></div>
+    </div>
+
+    <div class="hub-stage">
+      <div class="core-card">
+        <div>
+          <div class="core-year">&lt;/&gt; 2026</div>
+          <div class="sub">POLICIA – TOMA DE HUELLAS · Salamanca · Assisted Monitoring Only</div>
+        </div>
+        <div class="sub" id="core-profile">Applicant: MOHAMED EL ALAOUI</div>
+      </div>
+
+      <article class="trend-card" data-c="emerald">
+        <div class="badge-num" style="color:var(--emerald);">1</div>
+        <h3>AI-Powered Personalization</h3>
+        <p>Tailored applicant profile, masked NIE handling, and deduplicated Salamanca alerts without exposing sensitive data.</p>
+      </article>
+
+      <article class="trend-card" data-c="amber">
+        <div class="badge-num" style="color:var(--amber);">2</div>
+        <h3>Minimalism with Purpose</h3>
+        <p>Focused overview cards highlighting only live monitor status, last check time, and manual portal verification.</p>
+      </article>
+
+      <article class="trend-card" data-c="rose">
+        <div class="badge-num" style="color:var(--rose);">3</div>
+        <h3>Immersive 3D &amp; Interactive Elements</h3>
+        <p>Perspective tilt cards and instant API actions with zero CAPTCHA bypass or automated booking.</p>
+      </article>
+
+      <article class="trend-card" data-c="violet">
+        <div class="badge-num" style="color:var(--violet);">4</div>
+        <h3>Dark Mode &amp; Adaptive Themes</h3>
+        <p>Deep neon-navy canvas with glass panels and high-contrast status indicators for comfortable monitoring.</p>
+      </article>
+
+      <article class="trend-card" data-c="blue">
+        <div class="badge-num" style="color:var(--blue);">5</div>
+        <h3>Performance-First Design</h3>
+        <p>Lightweight single-file frontend, safe JSON parsing, CSRF protection, and SQLite persistence.</p>
+      </article>
+    </div>
+
+    <div class="outcomes">
+      <div class="outcome"><span>👥</span>Better User Experience</div>
+      <div class="outcome"><span>📈</span>Higher Conversions</div>
+      <div class="outcome"><span>🔍</span>Improved SEO Rankings</div>
+      <div class="outcome"><span>💜</span>Stronger Brand Engagement</div>
+    </div>
   </div>
-
-  <header class="header">
-    <div class="brand">
-      <span class="brand-title">SALAMANCA</span>
-      <span class="brand-sub">Cita Monitor Atelier</span>
-    </div>
-    <nav class="nav" aria-label="Primary">
-      <button class="nav-btn active" data-section="overview">Overview</button>
-      <button class="nav-btn" data-section="profile">Applicant</button>
-      <button class="nav-btn" data-section="monitoring">Monitoring</button>
-      <button class="nav-btn" data-section="notifications">Notifications</button>
-      <button class="nav-btn" data-section="logs">Logs</button>
-      <button class="nav-btn" data-section="settings">Settings</button>
-    </nav>
-    <div class="header-actions">
-      <a class="portal-link" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">Official Portal</a>
-    </div>
-  </header>
-
-  <section class="hero">
-    <div>
-      <div class="eyebrow">Policia · Toma de Huellas · Salamanca</div>
-      <h1>Editorial precision for official appointment monitoring.</h1>
-      <p>Compliant assisted monitoring with zero CAPTCHA or queue bypasses, masked NIE storage, deduplicated Gmail SMTP alerts, and manual applicant-approved booking confirmation.</p>
-    </div>
-    <div class="hero-meta">
-      <div class="meta-row"><span class="meta-label">Province</span><strong>Salamanca, Spain</strong></div>
-      <div class="meta-row"><span class="meta-label">Procedure</span><strong>TOMA DE HUELLAS</strong></div>
-      <div class="meta-row"><span class="meta-label">Alert Recipient</span><strong id="hero-email">elalaouifarouk794@gmail.com</strong></div>
-    </div>
-  </section>
-
-  <main class="container">
-    <!-- 1. OVERVIEW -->
-    <section id="section-overview" class="section active">
-      <div class="kpi-grid">
-        <div class="kpi-cell">
-          <div class="kpi-label">Monitoring State</div>
-          <div class="kpi-val" id="kpi-status">Stopped</div>
-          <div class="kpi-sub">Safe HTTP / Read-Only</div>
-        </div>
-        <div class="kpi-cell">
-          <div class="kpi-label">Latest Check</div>
-          <div class="kpi-val" id="kpi-avail" style="font-size:1.25rem;">Pending</div>
-          <div class="kpi-sub">No invented availability</div>
-        </div>
-        <div class="kpi-cell">
-          <div class="kpi-label">Last Checked (UTC)</div>
-          <div class="kpi-val" id="kpi-last-check" style="font-size:1.25rem;">Never</div>
-          <div class="kpi-sub">SQLite persisted</div>
-        </div>
-        <div class="kpi-cell">
-          <div class="kpi-label">SMTP Relay</div>
-          <div class="kpi-val" id="kpi-smtp">Checking</div>
-          <div class="kpi-sub">Environment secrets</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Assisted Booking Workflow</h2>
-          <span class="panel-tag">Manual Verification Required</span>
-        </div>
-        <div class="steps">
-          <div class="step"><div class="step-num">01</div><div class="step-txt">Open the official ICPPlus portal and select Salamanca.</div></div>
-          <div class="step"><div class="step-num">02</div><div class="step-txt">Choose POLICIA – TOMA DE HUELLAS.</div></div>
-          <div class="step"><div class="step-num">03</div><div class="step-txt">Complete CAPTCHA and queue checks manually.</div></div>
-          <div class="step"><div class="step-num">04</div><div class="step-txt">Review slot details and approve submission yourself.</div></div>
-          <div class="step"><div class="step-num">05</div><div class="step-txt">Record the verified confirmation reference below.</div></div>
-        </div>
-
-        <form id="booking-form">
-          <div class="form-grid">
-            <div><label>Confirmation Reference</label><input id="conf-ref" placeholder="SAL-2026-98412" required /></div>
-            <div><label>Appointment Date (YYYY-MM-DD)</label><input id="conf-date" placeholder="2026-12-28" required /></div>
-            <div><label>Appointment Time (HH:MM)</label><input id="conf-time" placeholder="10:30" required /></div>
-            <div><label>Office Location</label><input id="conf-office" value="Comisaria de Salamanca" required /></div>
-          </div>
-          <label class="check-row"><input type="checkbox" id="conf-approved" required /> I explicitly approved this appointment booking.</label>
-          <label class="check-row"><input type="checkbox" id="conf-verified" required /> Official portal confirmed this booking reference.</label>
-          <div class="btn-row">
-            <button class="btn-hermes" type="submit">Save Verified Confirmation</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Verified Booking Confirmations</h2>
-          <span class="panel-tag">Official Records</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Reference</th><th>Date</th><th>Time</th><th>Office</th><th>Applicant</th></tr></thead>
-            <tbody id="confirmations-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. APPLICANT PROFILE -->
-    <section id="section-profile" class="section">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Applicant Profile</h2>
-          <span class="panel-tag">Raw NIE Never Persisted</span>
-        </div>
-        <form id="profile-form">
-          <div class="form-grid">
-            <div><label>Full Name</label><input id="prof-name" required /></div>
-            <div><label>NIE (Optional — Masked on Save)</label><input id="prof-nie" placeholder="X1234567A" /></div>
-            <div><label>Nationality</label><input id="prof-nationality" required /></div>
-            <div><label>Province</label><input id="prof-province" required /></div>
-            <div><label>Procedure</label><input id="prof-procedure" required /></div>
-            <div><label>Notification Email</label><input id="prof-email" type="email" required /></div>
-          </div>
-          <div class="muted" id="prof-nie-masked" style="margin-top:8px;">Stored NIE: (none)</div>
-          <div class="btn-row"><button class="btn-hermes" type="submit">Save Applicant Profile</button></div>
-        </form>
-      </div>
-    </section>
-
-    <!-- 3. APPOINTMENT MONITORING -->
-    <section id="section-monitoring" class="section">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Monitoring Controls</h2>
-          <span class="panel-tag">Compliant Access Only</span>
-        </div>
-        <p class="muted">Demo checks are explicitly flagged as non-real UI simulations and never trigger real availability alerts.</p>
-        <div class="btn-row">
-          <button class="btn-hermes" id="btn-start">Start Monitoring</button>
-          <button class="btn-danger" id="btn-stop">Stop Monitoring</button>
-          <button class="btn-outline" id="btn-check">Manual Check (Real)</button>
-          <button class="btn-outline" id="btn-check-demo">Manual Check (Demo)</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Availability Records</h2>
-          <span class="panel-tag">Audit Trail</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Timestamp (UTC)</th><th>Mode</th><th>Status</th><th>HTTP</th><th>Summary</th></tr></thead>
-            <tbody id="avail-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. EMAIL NOTIFICATIONS -->
-    <section id="section-notifications" class="section">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Gmail SMTP Dispatch</h2>
-          <span class="panel-tag">Deduplicated Alerts</span>
-        </div>
-        <p class="muted" id="smtp-info">Loading SMTP configuration...</p>
-        <div class="form-grid" style="max-width:540px;">
-          <div><label>Recipient Email</label><input id="test-email-input" type="email" placeholder="elalaouifarouk794@gmail.com" /></div>
-        </div>
-        <div class="btn-row"><button class="btn-hermes" id="btn-test-email">Send Test Email</button></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Notification History</h2>
-          <span class="panel-tag">Delivery Log</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Timestamp (UTC)</th><th>Event</th><th>Recipient</th><th>Status</th><th>Detail</th></tr></thead>
-            <tbody id="notif-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. ACTIVITY LOGS -->
-    <section id="section-logs" class="section">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Activity Logs</h2>
-          <span class="panel-tag">System Events</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Timestamp (UTC)</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
-            <tbody id="logs-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. SETTINGS -->
-    <section id="section-settings" class="section">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Preferences &amp; Guardrails</h2>
-          <span class="panel-tag">Persisted Settings</span>
-        </div>
-        <form id="settings-form">
-          <div class="form-grid" style="max-width:320px;">
-            <div><label>Check Interval (60–3600s)</label><input id="set-interval" type="number" min="60" max="3600" /></div>
-          </div>
-          <label class="check-row"><input type="checkbox" id="set-notify-avail" /> Notify on portal status / availability updates (deduplicated)</label>
-          <label class="check-row"><input type="checkbox" id="set-notify-verify" /> Notify when manual security verification is required</label>
-          <label class="check-row"><input type="checkbox" id="set-notify-conf" /> Notify on verified booking confirmation</label>
-          <label class="check-row"><input type="checkbox" id="set-playwright" /> Allow read-only Playwright navigation check (if installed)</label>
-          <label class="check-row"><input type="checkbox" id="set-demo" /> Flag checks as demo mode</label>
-          <div class="btn-row"><button class="btn-hermes" type="submit">Save Settings</button></div>
-        </form>
-      </div>
-    </section>
-  </main>
 
   <div class="toast" id="toast"></div>
 
   <script>
     let csrfToken = "";
+    let isRunning = false;
 
-    function showToast(msg) {
+    function notify(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 3800);
     }
 
     async function api(url, method = "GET", body = null) {
       const headers = { "Content-Type": "application/json" };
-      if (method !== "GET" && csrfToken) {
-        headers["X-CSRF-Token"] = csrfToken;
-      }
-
+      if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
       const res = await fetch(url, {
         method,
         headers,
         credentials: "same-origin",
         body: body ? JSON.stringify(body) : null,
       });
-
       const text = await res.text();
       let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        throw new Error(`Expected JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
-      }
-
+      try { data = JSON.parse(text); }
+      catch { throw new Error(`Non-JSON response (HTTP ${res.status})`); }
       if (data.csrf_token) csrfToken = data.csrf_token;
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || data.message || "Request failed");
-      }
+      if (!res.ok || data.ok === false) throw new Error(data.error || "Request failed");
       return data;
     }
 
-    function renderRows(tbodyId, rows, formatter) {
-      const el = document.getElementById(tbodyId);
-      if (!rows || !rows.length) {
-        el.innerHTML = '<tr><td colspan="6" class="muted">No records yet.</td></tr>';
-        return;
+    async function refresh() {
+      const d = await api("/api/dashboard");
+      csrfToken = d.csrf_token || csrfToken;
+      isRunning = Boolean(d.monitoring && d.monitoring.running);
+      document.getElementById("kpi-state").textContent = isRunning ? "Running" : "Stopped";
+      const latest = d.monitoring && d.monitoring.latest_check;
+      document.getElementById("kpi-status").textContent = latest ? latest.availability_status : "No checks yet";
+      document.getElementById("kpi-time").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "Never";
+      document.getElementById("kpi-smtp").textContent = d.smtp_status && d.smtp_status.configured ? "Configured" : "Env Missing";
+      if (d.profile && d.profile.full_name) {
+        document.getElementById("core-profile").textContent = `Applicant: ${d.profile.full_name}`;
       }
-      el.innerHTML = rows.map(formatter).join("");
     }
 
-    async function loadDashboard() {
-      const data = await api("/api/dashboard");
-      csrfToken = data.csrf_token || csrfToken;
-
-      const running = Boolean(data.monitoring && data.monitoring.running);
-      document.getElementById("kpi-status").textContent = running ? "Running" : "Stopped";
-      document.getElementById("ribbon-status").textContent = running ? "MONITOR: ACTIVE" : "MONITOR: STANDBY";
-
-      const latest = data.monitoring && data.monitoring.latest_check;
-      document.getElementById("kpi-avail").textContent = latest ? latest.availability_status : "No checks yet";
-      document.getElementById("kpi-last-check").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "Never";
-      document.getElementById("kpi-smtp").textContent = data.smtp_status.configured ? "Ready" : "Env Missing";
-      document.getElementById("smtp-info").textContent =
-        `Host: ${data.smtp_status.host}:${data.smtp_status.port} · Configured: ${data.smtp_status.configured ? "Yes" : "No"} · Recipient: ${data.smtp_status.default_recipient}`;
-
-      const p = data.profile || {};
-      document.getElementById("prof-name").value = p.full_name || "";
-      document.getElementById("prof-nie-masked").textContent = `Stored NIE: ${p.nie_masked || "(none)"}`;
-      document.getElementById("prof-nationality").value = p.nationality || "Moroccan";
-      document.getElementById("prof-province").value = p.province || "Salamanca";
-      document.getElementById("prof-procedure").value = p.procedure_name || "";
-      document.getElementById("prof-email").value = p.notification_email || "";
-      document.getElementById("hero-email").textContent = p.notification_email || "elalaouifarouk794@gmail.com";
-      if (!document.getElementById("test-email-input").value) {
-        document.getElementById("test-email-input").value = p.notification_email || "";
-      }
-
-      const s = data.settings || {};
-      document.getElementById("set-interval").value = s.monitor_interval_seconds || "300";
-      document.getElementById("set-notify-avail").checked = s.notify_on_availability === "true";
-      document.getElementById("set-notify-verify").checked = s.notify_on_verification === "true";
-      document.getElementById("set-notify-conf").checked = s.notify_on_confirmation === "true";
-      document.getElementById("set-playwright").checked = s.allow_playwright_check === "true";
-      document.getElementById("set-demo").checked = s.demo_mode_enabled === "true";
-
-      renderRows("confirmations-tbody", data.confirmations, r =>
-        `<tr><td><strong>${r.confirmation_ref}</strong></td><td>${r.appointment_date}</td><td>${r.appointment_time}</td><td>${r.office_location}</td><td>${r.applicant_name}</td></tr>`
-      );
-      renderRows("avail-tbody", data.availability, r =>
-        `<tr><td>${r.checked_at.slice(0,19).replace("T"," ")}</td><td>${r.is_demo ? '<span class="demo-pill">DEMO</span>' : r.source_mode}</td><td>${r.availability_status}</td><td>${r.http_status ?? "-"}</td><td>${r.summary}</td></tr>`
-      );
-      renderRows("notif-tbody", data.notifications, r =>
-        `<tr><td>${r.sent_at.slice(0,19).replace("T"," ")}</td><td>${r.event_type}</td><td>${r.recipient}</td><td>${r.status}</td><td>${r.error_detail || "OK"}</td></tr>`
-      );
-      renderRows("logs-tbody", data.logs, r =>
-        `<tr><td>${r.created_at.slice(0,19).replace("T"," ")}</td><td>${r.level}</td><td>${r.category}</td><td>${r.is_demo ? "[DEMO] " : ""}${r.message}</td></tr>`
-      );
-    }
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`section-${btn.dataset.section}`).classList.add("active");
-      });
-    });
-
-    document.getElementById("btn-start").addEventListener("click", async () => {
-      try { await api("/api/monitor/start", "POST"); showToast("Monitoring started."); await loadDashboard(); }
-      catch (e) { showToast(e.message); }
-    });
-    document.getElementById("btn-stop").addEventListener("click", async () => {
-      try { await api("/api/monitor/stop", "POST"); showToast("Monitoring stopped."); await loadDashboard(); }
-      catch (e) { showToast(e.message); }
-    });
     document.getElementById("btn-check").addEventListener("click", async () => {
-      try { const d = await api("/api/monitor/check", "POST", { demo: false }); showToast(d.record.summary); await loadDashboard(); }
-      catch (e) { showToast(e.message); }
-    });
-    document.getElementById("btn-check-demo").addEventListener("click", async () => {
-      try { const d = await api("/api/monitor/check", "POST", { demo: true }); showToast(d.record.summary); await loadDashboard(); }
-      catch (e) { showToast(e.message); }
-    });
-    document.getElementById("btn-test-email").addEventListener("click", async () => {
       try {
-        const recipient = document.getElementById("test-email-input").value.trim();
-        const d = await api("/api/notifications/test", "POST", { recipient });
-        showToast(d.message); await loadDashboard();
-      } catch (e) { showToast(e.message); }
+        const d = await api("/api/monitor/check", "POST", { demo: false });
+        notify(d.record.summary);
+        await refresh();
+      } catch (e) { notify(e.message); }
     });
 
-    document.getElementById("profile-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    document.getElementById("btn-toggle").addEventListener("click", async () => {
       try {
-        await api("/api/profile", "PUT", {
-          full_name: document.getElementById("prof-name").value.trim(),
-          nie: document.getElementById("prof-nie").value.trim(),
-          nationality: document.getElementById("prof-nationality").value.trim(),
-          province: document.getElementById("prof-province").value.trim(),
-          procedure_name: document.getElementById("prof-procedure").value.trim(),
-          notification_email: document.getElementById("prof-email").value.trim(),
-        });
-        document.getElementById("prof-nie").value = "";
-        showToast("Applicant profile saved (NIE masked).");
-        await loadDashboard();
-      } catch (err) { showToast(err.message); }
+        await api(isRunning ? "/api/monitor/stop" : "/api/monitor/start", "POST");
+        notify(isRunning ? "Monitoring stopped." : "Monitoring started.");
+        await refresh();
+      } catch (e) { notify(e.message); }
     });
 
-    document.getElementById("booking-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const d = await api("/api/bookings/confirm", "POST", {
-          confirmation_ref: document.getElementById("conf-ref").value.trim(),
-          appointment_date: document.getElementById("conf-date").value.trim(),
-          appointment_time: document.getElementById("conf-time").value.trim(),
-          office_location: document.getElementById("conf-office").value.trim(),
-          applicant_approved: document.getElementById("conf-approved").checked,
-          verified_officially: document.getElementById("conf-verified").checked,
-        });
-        showToast(`Saved ${d.confirmation_ref}. Email: ${d.email_message}`);
-        e.target.reset();
-        await loadDashboard();
-      } catch (err) { showToast(err.message); }
-    });
-
-    document.getElementById("settings-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await api("/api/settings", "PUT", {
-          monitor_interval_seconds: Number(document.getElementById("set-interval").value),
-          notify_on_availability: document.getElementById("set-notify-avail").checked,
-          notify_on_verification: document.getElementById("set-notify-verify").checked,
-          notify_on_confirmation: document.getElementById("set-notify-conf").checked,
-          allow_playwright_check: document.getElementById("set-playwright").checked,
-          demo_mode_enabled: document.getElementById("set-demo").checked,
-        });
-        showToast("Settings saved.");
-        await loadDashboard();
-      } catch (err) { showToast(err.message); }
-    });
-
-    loadDashboard().catch(e => showToast(e.message));
+    refresh().catch(e => notify(e.message));
   </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,9 +7,9 @@
   <style>
     :root {
       --bg-navy: #070d1a;
-      --bg-panel: rgba(15, 25, 48, 0.72);
-      --bg-card: rgba(19, 33, 63, 0.65);
-      --border: rgba(56, 189, 248, 0.22);
+      --bg-panel: rgba(15, 25, 48, 0.78);
+      --bg-card: rgba(19, 33, 63, 0.68);
+      --border: rgba(56, 189, 248, 0.24);
       --accent: #38bdf8;
       --accent-strong: #0284c7;
       --text: #e2e8f0;
@@ -22,39 +22,39 @@
     body {
       margin: 0;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #0f254f 0%, var(--bg-navy) 55%);
+      background: radial-gradient(circle at top left, #0f254f 0%, var(--bg-navy) 55%);
       color: var(--text);
       min-height: 100vh;
     }
     .app { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 250px;
+      width: 255px;
       background: var(--bg-panel);
       backdrop-filter: blur(14px);
-      border-right: 1px solid var(--border);
+      border-left: 1px solid var(--border);
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .brand { padding: 8px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-    .brand h1 { font-size: 1rem; margin: 0; color: #fff; letter-spacing: 0.4px; }
-    .brand p { font-size: 0.75rem; color: var(--accent); margin: 4px 0 0; }
+    .brand h1 { font-size: 1rem; margin: 0; color: #fff; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.76rem; color: var(--accent); margin: 4px 0 0; }
     .nav-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      text-align: left;
+      text-align: right;
       padding: 10px 12px;
       border-radius: 10px;
       cursor: pointer;
       font-size: 0.9rem;
       transition: 0.2s ease;
     }
-    .nav-btn:hover { color: #fff; background: rgba(56, 189, 248, 0.1); }
+    .nav-btn:hover { color: #fff; background: rgba(56, 189, 248, 0.12); }
     .nav-btn.active {
       color: #fff;
-      background: rgba(56, 189, 248, 0.18);
+      background: rgba(56, 189, 248, 0.2);
       border-color: var(--border);
     }
     .main { flex: 1; padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
@@ -65,7 +65,7 @@
     .badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
       border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border);
-      background: rgba(15, 25, 48, 0.8);
+      background: rgba(15, 25, 48, 0.85);
     }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 20px; }
     .card {
@@ -77,7 +77,7 @@
       margin-bottom: 16px;
     }
     .card h2, .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
-    .kpi { font-size: 1.35rem; font-weight: 700; color: #fff; margin-top: 6px; }
+    .kpi { font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 6px; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button.primary {
@@ -95,24 +95,24 @@
     }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(7, 13, 26, 0.75); color: #fff;
+      border: 1px solid var(--border); background: rgba(7, 13, 26, 0.78); color: #fff;
       margin-bottom: 12px;
     }
     label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.15); text-align: left; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.15); text-align: right; }
     th { color: var(--accent); font-weight: 600; }
     .section { display: none; }
     .section.active { display: block; }
     .toast {
-      position: fixed; right: 20px; bottom: 20px; background: #0f254f; color: #fff;
+      position: fixed; left: 20px; bottom: 20px; background: #0f254f; color: #fff;
       border: 1px solid var(--accent); padding: 12px 16px; border-radius: 10px;
-      display: none; z-index: 999; max-width: 380px;
+      display: none; z-index: 999; max-width: 420px;
     }
     .demo-tag { color: var(--warn); font-weight: 600; }
     @media (max-width: 820px) {
       .app { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-left: none; border-bottom: 1px solid var(--border); }
       .brand { display: none; }
       .nav-btn { white-space: nowrap; }
     }
@@ -125,23 +125,23 @@
         <h1>SALAMANCA CITA AI</h1>
         <p>TOMA DE HUELLAS</p>
       </div>
-      <button class="nav-btn active" data-section="overview">1. Overview</button>
-      <button class="nav-btn" data-section="profile">2. Applicant Profile</button>
-      <button class="nav-btn" data-section="monitoring">3. Appointment Monitoring</button>
-      <button class="nav-btn" data-section="notifications">4. Email Notifications</button>
-      <button class="nav-btn" data-section="logs">5. Activity Logs</button>
-      <button class="nav-btn" data-section="settings">6. Settings</button>
+      <button class="nav-btn active" data-section="overview">1. نظرة عامة</button>
+      <button class="nav-btn" data-section="profile">2. ملف المتقدم</button>
+      <button class="nav-btn" data-section="monitoring">3. مراقبة المواعيد</button>
+      <button class="nav-btn" data-section="notifications">4. إشعارات البريد</button>
+      <button class="nav-btn" data-section="logs">5. سجل النشاط</button>
+      <button class="nav-btn" data-section="settings">6. الإعدادات</button>
     </aside>
 
     <main class="main">
       <div class="topbar">
         <div>
           <h2 style="margin:0;">Salamanca Cita Monitor AI</h2>
-          <div class="muted">Assisted monitoring only — CAPTCHA, queues &amp; final booking remain manual.</div>
+          <div class="muted">مراقبة مساعِدة فقط — التحقق البشري والطوابير وتأكيد الحجز يدوياً.</div>
         </div>
         <div class="row">
-          <span class="badge" id="monitor-badge">Status: Loading...</span>
-          <a class="badge" style="color:var(--accent);text-decoration:none;" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">Open Official Portal</a>
+          <span class="badge" id="monitor-badge">الحالة: جاري التحميل...</span>
+          <a class="badge" style="color:var(--accent);text-decoration:none;" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">فتح البوابة الرسمية</a>
         </div>
       </div>
 
@@ -149,49 +149,49 @@
       <section id="section-overview" class="section active">
         <div class="grid">
           <div class="card">
-            <div class="muted">Monitoring Status</div>
-            <div class="kpi" id="kpi-status">Stopped</div>
+            <div class="muted">حالة المراقبة</div>
+            <div class="kpi" id="kpi-status">متوقف</div>
           </div>
           <div class="card">
-            <div class="muted">Latest Availability Status</div>
-            <div class="kpi" id="kpi-avail">Pending</div>
+            <div class="muted">آخر حالة للتوفر</div>
+            <div class="kpi" id="kpi-avail">بانتظار الفحص</div>
           </div>
           <div class="card">
-            <div class="muted">Last Check (UTC)</div>
-            <div class="kpi" id="kpi-last-check" style="font-size:1rem;">Never</div>
+            <div class="muted">آخر فحص (UTC)</div>
+            <div class="kpi" id="kpi-last-check" style="font-size:1rem;">أبداً</div>
           </div>
           <div class="card">
-            <div class="muted">SMTP Notifications</div>
-            <div class="kpi" id="kpi-smtp">Checking</div>
+            <div class="muted">إشعارات SMTP</div>
+            <div class="kpi" id="kpi-smtp">جاري الفحص</div>
           </div>
         </div>
 
         <div class="card">
-          <h3>Safe Assisted Booking Workflow</h3>
-          <ol class="muted" style="line-height:1.7;">
-            <li>Open the official portal (<code>icpplus/index.html</code>) and select Province: <strong>Salamanca</strong>.</li>
-            <li>Select procedure: <strong>POLICIA – TOMA DE HUELLAS (EXPEDICIÓN DE TARJETA)</strong>.</li>
-            <li>Complete any human/security verification manually (never bypassed).</li>
-            <li>Review available slots and submit manually with explicit approval.</li>
-            <li>Record the official confirmation reference below only after confirmation.</li>
+          <h3>سير عمل الحجز الآمن</h3>
+          <ol class="muted" style="line-height:1.8;">
+            <li>افتح البوابة الرسمية (<code>icpplus/index.html</code>) واختر المقاطعة: <strong>Salamanca</strong>.</li>
+            <li>اختر الإجراء: <strong>POLICIA – TOMA DE HUELLAS (EXPEDICIÓN DE TARJETA)</strong>.</li>
+            <li>أكمل أي تحقق أمني أو بشري يدوياً (بدون أي تجاوز).</li>
+            <li>راجع المواعيد المتاحة وأكد الحجز يدوياً بموافقتك الصريحة.</li>
+            <li>سجّل مرجع التأكيد الرسمي هنا فقط بعد تأكيد البوابة.</li>
           </ol>
           <form id="booking-form">
             <div class="grid">
-              <div><label>Confirmation Reference</label><input id="conf-ref" placeholder="e.g. SAL-2026-98412" required /></div>
-              <div><label>Appointment Date (YYYY-MM-DD)</label><input id="conf-date" placeholder="2026-12-28" required /></div>
-              <div><label>Appointment Time (HH:MM)</label><input id="conf-time" placeholder="10:30" required /></div>
-              <div><label>Office Location</label><input id="conf-office" value="Comisaria de Salamanca" required /></div>
+              <div><label>مرجع التأكيد</label><input id="conf-ref" placeholder="مثال: SAL-2026-98412" required /></div>
+              <div><label>تاريخ الموعد (YYYY-MM-DD)</label><input id="conf-date" placeholder="2026-12-28" required /></div>
+              <div><label>وقت الموعد (HH:MM)</label><input id="conf-time" placeholder="10:30" required /></div>
+              <div><label>المكتب</label><input id="conf-office" value="Comisaria de Salamanca" required /></div>
             </div>
-            <label><input type="checkbox" id="conf-approved" style="width:auto;margin-right:6px;" required /> I explicitly approved this appointment booking.</label>
-            <label><input type="checkbox" id="conf-verified" style="width:auto;margin-right:6px;" required /> Official portal confirmed this booking reference.</label>
-            <button class="primary" type="submit">Save Verified Booking Confirmation</button>
+            <label><input type="checkbox" id="conf-approved" style="width:auto;margin-left:6px;" required /> أوافق صراحةً على هذا الموعد.</label>
+            <label><input type="checkbox" id="conf-verified" style="width:auto;margin-left:6px;" required /> أكدت البوابة الرسمية هذا المرجع.</label>
+            <button class="primary" type="submit">حفظ تأكيد الحجز الموثق</button>
           </form>
         </div>
 
         <div class="card">
-          <h3>Verified Booking Confirmations</h3>
+          <h3>التأكيدات الموثقة</h3>
           <table>
-            <thead><tr><th>Ref</th><th>Date</th><th>Time</th><th>Office</th><th>Applicant</th></tr></thead>
+            <thead><tr><th>المرجع</th><th>التاريخ</th><th>الوقت</th><th>المكتب</th><th>المتقدم</th></tr></thead>
             <tbody id="confirmations-tbody"></tbody>
           </table>
         </div>
@@ -200,16 +200,16 @@
       <!-- 2. APPLICANT PROFILE -->
       <section id="section-profile" class="section">
         <div class="card">
-          <h3>Applicant Profile (Raw NIE is never persisted)</h3>
+          <h3>ملف المتقدم (لا يتم حفظ رقم NIE الخام)</h3>
           <form id="profile-form">
-            <label>Full Name</label><input id="prof-name" required />
-            <label>NIE (Optional — masked before saving; leave blank to keep current)</label><input id="prof-nie" placeholder="X1234567A" />
-            <div class="muted" id="prof-nie-masked" style="margin-bottom:10px;">Stored NIE: (none)</div>
-            <label>Nationality</label><input id="prof-nationality" required />
-            <label>Province</label><input id="prof-province" required />
-            <label>Procedure</label><input id="prof-procedure" required />
-            <label>Notification Email</label><input id="prof-email" type="email" required />
-            <button class="primary" type="submit">Save Profile</button>
+            <label>الاسم الكامل</label><input id="prof-name" required />
+            <label>رقم NIE (اختياري — يُخفى جزئياً؛ اتركه فارغاً للإبقاء على الحالي)</label><input id="prof-nie" placeholder="X1234567A" />
+            <div class="muted" id="prof-nie-masked" style="margin-bottom:10px;">NIE المحفوظ: (لا يوجد)</div>
+            <label>الجنسية</label><input id="prof-nationality" required />
+            <label>المقاطعة</label><input id="prof-province" required />
+            <label>الإجراء</label><input id="prof-procedure" required />
+            <label>البريد الإلكتروني للإشعارات</label><input id="prof-email" type="email" required />
+            <button class="primary" type="submit">حفظ الملف</button>
           </form>
         </div>
       </section>
@@ -217,19 +217,19 @@
       <!-- 3. APPOINTMENT MONITORING -->
       <section id="section-monitoring" class="section">
         <div class="card">
-          <h3>Monitoring Controls</h3>
+          <h3>التحكم في المراقبة</h3>
           <div class="row" style="margin-bottom:14px;">
-            <button class="primary" id="btn-start">Start Monitoring</button>
-            <button class="danger" id="btn-stop">Stop Monitoring</button>
-            <button class="secondary" id="btn-check">Manual Check (Real)</button>
-            <button class="secondary" id="btn-check-demo">Manual Check (Demo Label)</button>
+            <button class="primary" id="btn-start">بدء المراقبة</button>
+            <button class="danger" id="btn-stop">إيقاف المراقبة</button>
+            <button class="secondary" id="btn-check">فحص يدوي (حقيقي)</button>
+            <button class="secondary" id="btn-check-demo">فحص تجريبي (DEMO)</button>
           </div>
-          <div class="muted">Note: Demo checks are explicitly flagged as non-real UI tests.</div>
+          <div class="muted">تنبيه: الفحوصات التجريبية موسومة بـ DEMO ولا ترسل تنبيهات حقيقية.</div>
         </div>
         <div class="card">
-          <h3>Availability Records</h3>
+          <h3>سجل الفحوصات</h3>
           <table>
-            <thead><tr><th>Time (UTC)</th><th>Mode</th><th>Status</th><th>HTTP</th><th>Summary</th></tr></thead>
+            <thead><tr><th>الوقت (UTC)</th><th>الوضع</th><th>الحالة</th><th>HTTP</th><th>الملخص</th></tr></thead>
             <tbody id="avail-tbody"></tbody>
           </table>
         </div>
@@ -238,17 +238,17 @@
       <!-- 4. EMAIL NOTIFICATIONS -->
       <section id="section-notifications" class="section">
         <div class="card">
-          <h3>SMTP Email Notifications</h3>
-          <p class="muted" id="smtp-info">Loading SMTP status...</p>
+          <h3>إشعارات البريد SMTP</h3>
+          <p class="muted" id="smtp-info">جاري تحميل حالة SMTP...</p>
           <div class="row">
             <input id="test-email-input" type="email" placeholder="elalaouifarouk794@gmail.com" style="max-width:340px;margin-bottom:0;" />
-            <button class="primary" id="btn-test-email">Send Test Email</button>
+            <button class="primary" id="btn-test-email">إرسال بريد تجريبي</button>
           </div>
         </div>
         <div class="card">
-          <h3>Notification History</h3>
+          <h3>سجل الإشعارات</h3>
           <table>
-            <thead><tr><th>Time (UTC)</th><th>Event</th><th>Recipient</th><th>Status</th><th>Detail</th></tr></thead>
+            <thead><tr><th>الوقت (UTC)</th><th>الحدث</th><th>المستلم</th><th>الحالة</th><th>التفاصيل</th></tr></thead>
             <tbody id="notif-tbody"></tbody>
           </table>
         </div>
@@ -257,9 +257,9 @@
       <!-- 5. ACTIVITY LOGS -->
       <section id="section-logs" class="section">
         <div class="card">
-          <h3>Activity Logs</h3>
+          <h3>سجل النشاط</h3>
           <table>
-            <thead><tr><th>Time (UTC)</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
+            <thead><tr><th>الوقت (UTC)</th><th>المستوى</th><th>التصنيف</th><th>الرسالة</th></tr></thead>
             <tbody id="logs-tbody"></tbody>
           </table>
         </div>
@@ -268,16 +268,16 @@
       <!-- 6. SETTINGS -->
       <section id="section-settings" class="section">
         <div class="card">
-          <h3>Monitoring &amp; Notification Settings</h3>
+          <h3>إعدادات المراقبة والإشعارات</h3>
           <form id="settings-form">
-            <label>Check Interval (seconds, 60–3600)</label>
+            <label>الفترة الزمنية للفحص (ثانية، 60–3600)</label>
             <input id="set-interval" type="number" min="60" max="3600" />
-            <label><input type="checkbox" id="set-notify-avail" style="width:auto;margin-right:6px;" /> Notify on availability/status update (deduplicated)</label>
-            <label><input type="checkbox" id="set-notify-verify" style="width:auto;margin-right:6px;" /> Notify on manual verification requirement</label>
-            <label><input type="checkbox" id="set-notify-conf" style="width:auto;margin-right:6px;" /> Notify on verified booking confirmation</label>
-            <label><input type="checkbox" id="set-playwright" style="width:auto;margin-right:6px;" /> Allow read-only Playwright check (if installed)</label>
-            <label><input type="checkbox" id="set-demo" style="width:auto;margin-right:6px;" /> Flag checks as demo mode</label>
-            <button class="primary" type="submit">Save Settings</button>
+            <label><input type="checkbox" id="set-notify-avail" style="width:auto;margin-left:6px;" /> إشعار عند تحديث الحالة (بدون تكرار)</label>
+            <label><input type="checkbox" id="set-notify-verify" style="width:auto;margin-left:6px;" /> إشعار عند طلب التحقق اليدوي</label>
+            <label><input type="checkbox" id="set-notify-conf" style="width:auto;margin-left:6px;" /> إشعار عند تأكيد الحجز الموثق</label>
+            <label><input type="checkbox" id="set-playwright" style="width:auto;margin-left:6px;" /> السماح بفحص Playwright للقراءة فقط</label>
+            <label><input type="checkbox" id="set-demo" style="width:auto;margin-left:6px;" /> وسم الفحوصات كوضع تجريبي</label>
+            <button class="primary" type="submit">حفظ الإعدادات</button>
           </form>
         </div>
       </section>
@@ -294,50 +294,41 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3800);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
     }
 
     async function api(url, method = "GET", body = null) {
-      const res = await fetch(url, { method, heasync function api(url, method = "GET", body = null) {
-  const headers = { "Content-Type": "application/json" };
-  if (method !== "GET" && csrfToken) {
-    headers["X-CSRF-Token"] = csrfToken;
-  }
+      const headers = { "Content-Type": "application/json" };
+      if (method !== "GET" && csrfToken) {
+        headers["X-CSRF-Token"] = csrfToken;
+      }
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : null,
-  });
+      const res = await fetch(url, {
+        method,
+        headers,
+        credentials: "same-origin",
+        body: body ? JSON.stringify(body) : null,
+      });
 
-  const text = await res.text();
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error(`Expected JSON, got HTML/text (HTTP ${res.status}): ${text.slice(0, 120)}`);
-  }
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`استجابة غير JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
+      }
 
-  if (data.csrf_token) csrfToken = data.csrf_token;
-  if (!res.ok || data.ok === false) {
-    throw new Error(data.error || data.message || "Request failed");
-  }
-  return data;
-}aders, body });
-const text = await res.text();
-if (!res.ok) {
-  throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
-}
-const data = JSON.parse(text); res.json();
       if (data.csrf_token) csrfToken = data.csrf_token;
-      if (!res.ok || data.ok === false) throw new Error(data.error || data.message || "Request failed");
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || data.message || "فشل الطلب");
+      }
       return data;
     }
 
     function renderRows(tbodyId, rows, formatter) {
       const el = document.getElementById(tbodyId);
       if (!rows || !rows.length) {
-        el.innerHTML = '<tr><td colspan="6" class="muted">No records yet.</td></tr>';
+        el.innerHTML = '<tr><td colspan="6" class="muted">لا توجد سجلات بعد.</td></tr>';
         return;
       }
       el.innerHTML = rows.map(formatter).join("");
@@ -345,23 +336,22 @@ const data = JSON.parse(text); res.json();
 
     async function loadDashboard() {
       const data = await api("/api/dashboard");
-      csrfToken = data.csrf_token;
+      csrfToken = data.csrf_token || csrfToken;
 
-      const running = data.monitoring.running;
-      document.getElementById("kpi-status").textContent = running ? "Running" : "Stopped";
-      document.getElementById("monitor-badge").textContent = `Monitor: ${running ? "Active" : "Idle"}`;
+      const running = Boolean(data.monitoring && data.monitoring.running);
+      document.getElementById("kpi-status").textContent = running ? "نشط" : "متوقف";
+      document.getElementById("monitor-badge").textContent = `المراقبة: ${running ? "نشطة" : "متوقفة"}`;
 
-      const latest = data.monitoring.latest_check;
-      document.getElementById("kpi-avail").textContent = latest ? latest.availability_status : "No checks yet";
-      document.getElementById("kpi-last-check").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "Never";
-      document.getElementById("kpi-smtp").textContent = data.smtp_status.configured ? "Configured" : "Env Missing";
+      const latest = data.monitoring && data.monitoring.latest_check;
+      document.getElementById("kpi-avail").textContent = latest ? latest.availability_status : "لا يوجد فحص";
+      document.getElementById("kpi-last-check").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "أبداً";
+      document.getElementById("kpi-smtp").textContent = data.smtp_status.configured ? "مفعّل" : "ناقص في البيئة";
       document.getElementById("smtp-info").textContent =
-        `Host: ${data.smtp_status.host}:${data.smtp_status.port} | Configured: ${data.smtp_status.configured ? "Yes" : "No"} | Default Recipient: ${data.smtp_status.default_recipient}`;
+        `المضيف: ${data.smtp_status.host}:${data.smtp_status.port} | مفعّل: ${data.smtp_status.configured ? "نعم" : "لا"} | المستلم الافتراضي: ${data.smtp_status.default_recipient}`;
 
-      // Profile
-      const p = data.profile;
+      const p = data.profile || {};
       document.getElementById("prof-name").value = p.full_name || "";
-      document.getElementById("prof-nie-masked").textContent = `Stored NIE: ${p.nie_masked || "(none)"}`;
+      document.getElementById("prof-nie-masked").textContent = `NIE المحفوظ: ${p.nie_masked || "(لا يوجد)"}`;
       document.getElementById("prof-nationality").value = p.nationality || "Moroccan";
       document.getElementById("prof-province").value = p.province || "Salamanca";
       document.getElementById("prof-procedure").value = p.procedure_name || "";
@@ -370,7 +360,6 @@ const data = JSON.parse(text); res.json();
         document.getElementById("test-email-input").value = p.notification_email || "";
       }
 
-      // Settings
       const s = data.settings || {};
       document.getElementById("set-interval").value = s.monitor_interval_seconds || "300";
       document.getElementById("set-notify-avail").checked = s.notify_on_availability === "true";
@@ -403,11 +392,11 @@ const data = JSON.parse(text); res.json();
     });
 
     document.getElementById("btn-start").addEventListener("click", async () => {
-      try { await api("/api/monitor/start", "POST"); showToast("Monitoring started."); await loadDashboard(); }
+      try { await api("/api/monitor/start", "POST"); showToast("تم بدء المراقبة."); await loadDashboard(); }
       catch (e) { showToast(e.message); }
     });
     document.getElementById("btn-stop").addEventListener("click", async () => {
-      try { await api("/api/monitor/stop", "POST"); showToast("Monitoring stopped."); await loadDashboard(); }
+      try { await api("/api/monitor/stop", "POST"); showToast("تم إيقاف المراقبة."); await loadDashboard(); }
       catch (e) { showToast(e.message); }
     });
     document.getElementById("btn-check").addEventListener("click", async () => {
@@ -438,7 +427,7 @@ const data = JSON.parse(text); res.json();
           notification_email: document.getElementById("prof-email").value.trim(),
         });
         document.getElementById("prof-nie").value = "";
-        showToast("Profile saved (NIE masked).");
+        showToast("تم حفظ الملف (NIE مخفي جزئياً).");
         await loadDashboard();
       } catch (err) { showToast(err.message); }
     });
@@ -454,7 +443,7 @@ const data = JSON.parse(text); res.json();
           applicant_approved: document.getElementById("conf-approved").checked,
           verified_officially: document.getElementById("conf-verified").checked,
         });
-        showToast(`Saved ${d.confirmation_ref}. Email: ${d.email_message}`);
+        showToast(`تم حفظ ${d.confirmation_ref}. البريد: ${d.email_message}`);
         e.target.reset();
         await loadDashboard();
       } catch (err) { showToast(err.message); }
@@ -471,7 +460,7 @@ const data = JSON.parse(text); res.json();
           allow_playwright_check: document.getElementById("set-playwright").checked,
           demo_mode_enabled: document.getElementById("set-demo").checked,
         });
-        showToast("Settings updated.");
+        showToast("تم حفظ الإعدادات.");
         await loadDashboard();
       } catch (err) { showToast(err.message); }
     });

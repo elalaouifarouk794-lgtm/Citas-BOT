@@ -298,7 +298,32 @@
     }
 
     async function api(url, method = "GET", body = null) {
-      const res = await fetch(url, { method, headers, body });
+      const res = await fetch(url, { method, heasync function api(url, method = "GET", body = null) {
+  const headers = { "Content-Type": "application/json" };
+  if (method !== "GET" && csrfToken) {
+    headers["X-CSRF-Token"] = csrfToken;
+  }
+
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : null,
+  });
+
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Expected JSON, got HTML/text (HTTP ${res.status}): ${text.slice(0, 120)}`);
+  }
+
+  if (data.csrf_token) csrfToken = data.csrf_token;
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || data.message || "Request failed");
+  }
+  return data;
+}aders, body });
 const text = await res.text();
 if (!res.ok) {
   throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);

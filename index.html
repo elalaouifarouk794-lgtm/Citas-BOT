@@ -3,244 +3,314 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Salamanca Cita Monitor AI — 2026 Web Overview</title>
+  <title>Salamanca Cita Monitor AI</title>
   <style>
     :root {
-      --bg: #050814;
-      --panel: rgba(13, 19, 38, 0.78);
-      --border: rgba(125, 211, 252, 0.22);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #22d3ee;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --violet: #a855f7;
-      --blue: #3b82f6;
-      --emerald: #10b981;
+      --bg: #0c0f14;
+      --surface: #141922;
+      --surface-2: #1b2230;
+      --border: #2a3344;
+      --text: #eef2f7;
+      --muted: #9aa5b4;
+      --accent: #4f8cff;
+      --accent-hover: #3b76e8;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --err: #ef4444;
     }
     * { box-sizing: border-box; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background:
-        radial-gradient(circle at 50% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 30%, rgba(251, 113, 133, 0.12), transparent 35%),
-        radial-gradient(circle at 15% 75%, rgba(168, 85, 247, 0.14), transparent 40%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
       min-height: 100vh;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
-    .top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
-      margin-bottom: 28px;
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .title-grad {
-      margin: 0;
-      font-size: clamp(1.6rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--rose));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .brand {
+      padding: 4px 10px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
     }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
+    .brand h1 { font-size: 0.98rem; margin: 0; font-weight: 700; }
+    .brand p { font-size: 0.78rem; color: var(--muted); margin: 4px 0 0; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
       cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      font-size: 0.9rem;
     }
-    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
-    .btn.primary {
-      background: linear-gradient(90deg, var(--cyan), var(--blue));
-      color: #04101c;
-      border: none;
-    }
+    .nav-btn:hover { color: var(--text); background: var(--surface-2); }
+    .nav-btn.active { color: var(--text); background: var(--surface-2); border-color: var(--border); font-weight: 600; }
 
-    /* Live KPI Strip */
+    main { padding: 24px 28px 64px; max-width: 1180px; width: 100%; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .topbar h2 { margin: 0; font-size: 1.25rem; }
+    .topbar .sub { color: var(--muted); font-size: 0.86rem; }
+    .portal-link {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 13px; border-radius: 8px; text-decoration: none; font-size: 0.86rem;
+    }
+    .portal-link:hover { border-color: var(--accent); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
     .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 34px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 18px;
     }
     .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      backdrop-filter: blur(12px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
     }
-    .kpi small { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
-    .kpi strong { display: block; font-size: 1.25rem; margin-top: 6px; }
+    .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .kpi strong { font-size: 1.15rem; margin-top: 4px; display: block; word-break: break-word; }
 
-    /* 2026 5-Trends Radial Overview */
-    .hub-stage {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-      margin-bottom: 30px;
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 20px; margin-bottom: 16px;
     }
-    .core-card {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, rgba(16, 26, 56, 0.92), rgba(26, 17, 48, 0.92));
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      border-radius: 24px;
-      padding: 26px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 18px;
-      box-shadow: 0 0 40px rgba(34, 211, 238, 0.12);
+    .card h3 { margin: 0 0 12px; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="number"] {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.9rem; margin-bottom: 12px;
     }
-    .core-year {
-      font-size: 2.2rem;
-      font-weight: 900;
-      background: linear-gradient(90deg, var(--violet), var(--cyan));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .check { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text); margin: 8px 0; cursor: pointer; }
+    .check input { width: auto; margin: 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button.primary {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 15px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
-    .trend-card {
-      position: relative;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      backdrop-filter: blur(14px);
-      transform-style: preserve-3d;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    button.primary:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; cursor: pointer;
     }
-    .trend-card:hover {
-      transform: perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-4px);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    button.danger {
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; cursor: pointer;
     }
-    .trend-card[data-c="emerald"] { border-color: rgba(16, 185, 129, 0.5); }
-    .trend-card[data-c="amber"]   { border-color: rgba(251, 191, 36, 0.5); }
-    .trend-card[data-c="rose"]    { border-color: rgba(251, 113, 133, 0.5); }
-    .trend-card[data-c="violet"]  { border-color: rgba(168, 85, 247, 0.5); }
-    .trend-card[data-c="blue"]    { border-color: rgba(59, 130, 246, 0.5); }
-    .badge-num {
-      display: inline-flex; width: 34px; height: 34px; border-radius: 50%;
-      align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.08); margin-bottom: 12px;
-    }
-    .trend-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    .trend-card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
 
-    /* Bottom Outcomes Bar (from image) */
-    .outcomes {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: rgba(10, 16, 34, 0.65);
-    }
-    .outcome { padding: 18px 14px; text-align: center; border-right: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.86rem; color: var(--text); }
-    .outcome:last-child { border-right: none; }
-    .outcome span { display: block; font-size: 1.2rem; margin-bottom: 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .demo-tag { color: var(--warn); font-weight: 600; }
 
     .toast {
-      position: fixed; right: 20px; bottom: 20px; z-index: 99;
-      background: #0f172a; color: #fff; border: 1px solid var(--cyan);
-      padding: 12px 16px; border-radius: 12px; display: none; max-width: 380px;
+      position: fixed; right: 20px; bottom: 20px; background: var(--surface-2);
+      color: var(--text); border: 1px solid var(--accent); border-radius: 8px;
+      padding: 11px 15px; font-size: 0.88rem; display: none; z-index: 100; max-width: 420px;
     }
-    @media (max-width: 720px) { .outcomes { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .brand { display: none; }
+      .nav-btn { white-space: nowrap; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h1 class="title-grad">5 NEW TRENDS IN WEB DESIGN</h1>
-        <div class="sub">Innovate · Engage · Inspire — Salamanca Cita Monitor AI Overview</div>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <h1>Salamanca Cita AI</h1>
+        <p>TOMA DE HUELLAS</p>
       </div>
-      <div class="actions">
-        <button class="btn primary" id="btn-check">Manual Check</button>
-        <button class="btn" id="btn-toggle">Toggle Monitor</button>
-        <a class="btn" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">Official Portal</a>
-      </div>
-    </div>
+      <button class="nav-btn active" data-section="overview">Overview</button>
+      <button class="nav-btn" data-section="profile">Applicant Profile</button>
+      <button class="nav-btn" data-section="monitoring">Monitoring</button>
+      <button class="nav-btn" data-section="notifications">Email &amp; Alerts</button>
+      <button class="nav-btn" data-section="logs">Activity Logs</button>
+      <button class="nav-btn" data-section="settings">Settings</button>
+    </aside>
 
-    <div class="kpis">
-      <div class="kpi"><small>Monitor State</small><strong id="kpi-state">Loading...</strong></div>
-      <div class="kpi"><small>Latest Portal Status</small><strong id="kpi-status">Pending</strong></div>
-      <div class="kpi"><small>Last Check (UTC)</small><strong id="kpi-time">Never</strong></div>
-      <div class="kpi"><small>SMTP Alerts</small><strong id="kpi-smtp">Checking</strong></div>
-    </div>
-
-    <div class="hub-stage">
-      <div class="core-card">
+    <main>
+      <div class="topbar">
         <div>
-          <div class="core-year">&lt;/&gt; 2026</div>
-          <div class="sub">POLICIA – TOMA DE HUELLAS · Salamanca · Assisted Monitoring Only</div>
+          <h2>Salamanca Cita Monitor AI</h2>
+          <div class="sub">POLICIA – TOMA DE HUELLAS · Salamanca · Assisted monitoring only</div>
         </div>
-        <div class="sub" id="core-profile">Applicant: MOHAMED EL ALAOUI</div>
+        <a class="portal-link" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">Open Official Portal</a>
       </div>
 
-      <article class="trend-card" data-c="emerald">
-        <div class="badge-num" style="color:var(--emerald);">1</div>
-        <h3>AI-Powered Personalization</h3>
-        <p>Tailored applicant profile, masked NIE handling, and deduplicated Salamanca alerts without exposing sensitive data.</p>
-      </article>
+      <!-- 1. OVERVIEW -->
+      <section id="section-overview" class="section active">
+        <div class="kpis">
+          <div class="kpi"><small>Monitoring Status</small><strong id="kpi-status">Stopped</strong></div>
+          <div class="kpi"><small>Latest Portal Status</small><strong id="kpi-avail">Pending</strong></div>
+          <div class="kpi"><small>Last Check (UTC)</small><strong id="kpi-last-check">Never</strong></div>
+          <div class="kpi"><small>Email Target</small><strong id="kpi-email">elalaouifarouk794@gmail.com</strong></div>
+        </div>
 
-      <article class="trend-card" data-c="amber">
-        <div class="badge-num" style="color:var(--amber);">2</div>
-        <h3>Minimalism with Purpose</h3>
-        <p>Focused overview cards highlighting only live monitor status, last check time, and manual portal verification.</p>
-      </article>
+        <div class="card">
+          <h3>Quick Controls &amp; Test Email</h3>
+          <div class="row" style="margin-bottom:14px;">
+            <button class="primary" id="btn-start">Start Monitoring</button>
+            <button class="danger" id="btn-stop">Stop Monitoring</button>
+            <button class="secondary" id="btn-check">Manual Check (Real)</button>
+            <button class="secondary" id="btn-check-demo">Manual Check (Demo)</button>
+          </div>
+          <div class="grid-2" style="max-width:560px;">
+            <div>
+              <label>Test Email Recipient</label>
+              <input id="quick-email-input" type="email" placeholder="elalaouifarouk794@gmail.com" />
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:12px;">
+              <button class="primary" id="btn-quick-test-email" type="button">Send Test Email</button>
+            </div>
+          </div>
+          <div class="muted" id="overview-smtp-status">SMTP: checking...</div>
+        </div>
 
-      <article class="trend-card" data-c="rose">
-        <div class="badge-num" style="color:var(--rose);">3</div>
-        <h3>Immersive 3D &amp; Interactive Elements</h3>
-        <p>Perspective tilt cards and instant API actions with zero CAPTCHA bypass or automated booking.</p>
-      </article>
+        <div class="card">
+          <h3>Record Official Booking Confirmation (Manual Approval Required)</h3>
+          <form id="booking-form">
+            <div class="grid-2">
+              <div><label>Confirmation Reference</label><input id="conf-ref" placeholder="SAL-2026-98412" required /></div>
+              <div><label>Appointment Date (YYYY-MM-DD)</label><input id="conf-date" placeholder="2026-12-28" required /></div>
+              <div><label>Appointment Time (HH:MM)</label><input id="conf-time" placeholder="10:30" required /></div>
+              <div><label>Office Location</label><input id="conf-office" value="Comisaria de Salamanca" required /></div>
+            </div>
+            <label class="check"><input type="checkbox" id="conf-approved" required /> I explicitly approved this appointment booking.</label>
+            <label class="check"><input type="checkbox" id="conf-verified" required /> Official portal confirmed this booking reference.</label>
+            <div class="row" style="margin-top:10px;"><button class="primary" type="submit">Save Verified Confirmation</button></div>
+          </form>
+        </div>
 
-      <article class="trend-card" data-c="violet">
-        <div class="badge-num" style="color:var(--violet);">4</div>
-        <h3>Dark Mode &amp; Adaptive Themes</h3>
-        <p>Deep neon-navy canvas with glass panels and high-contrast status indicators for comfortable monitoring.</p>
-      </article>
+        <div class="card">
+          <h3>Verified Booking Confirmations</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Reference</th><th>Date</th><th>Time</th><th>Office</th><th>Applicant</th></tr></thead>
+              <tbody id="confirmations-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-      <article class="trend-card" data-c="blue">
-        <div class="badge-num" style="color:var(--blue);">5</div>
-        <h3>Performance-First Design</h3>
-        <p>Lightweight single-file frontend, safe JSON parsing, CSRF protection, and SQLite persistence.</p>
-      </article>
-    </div>
+      <!-- 2. APPLICANT PROFILE -->
+      <section id="section-profile" class="section">
+        <div class="card">
+          <h3>Applicant Profile (Raw NIE is never stored)</h3>
+          <form id="profile-form">
+            <div class="grid-2">
+              <div><label>Full Name</label><input id="prof-name" required /></div>
+              <div><label>NIE (Masked on save; leave blank to keep current)</label><input id="prof-nie" placeholder="X1234567A" /></div>
+              <div><label>Nationality</label><input id="prof-nationality" required /></div>
+              <div><label>Province</label><input id="prof-province" required /></div>
+              <div><label>Procedure</label><input id="prof-procedure" required /></div>
+              <div><label>Notification Email</label><input id="prof-email" type="email" required /></div>
+            </div>
+            <div class="muted" id="prof-nie-masked" style="margin-bottom:10px;">Stored NIE: (none)</div>
+            <button class="primary" type="submit">Save Profile</button>
+          </form>
+        </div>
+      </section>
 
-    <div class="outcomes">
-      <div class="outcome"><span>👥</span>Better User Experience</div>
-      <div class="outcome"><span>📈</span>Higher Conversions</div>
-      <div class="outcome"><span>🔍</span>Improved SEO Rankings</div>
-      <div class="outcome"><span>💜</span>Stronger Brand Engagement</div>
-    </div>
+      <!-- 3. MONITORING -->
+      <section id="section-monitoring" class="section">
+        <div class="card">
+          <h3>Availability &amp; Portal Check History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time (UTC)</th><th>Mode</th><th>Status</th><th>HTTP</th><th>Summary</th></tr></thead>
+              <tbody id="avail-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EMAIL & ALERTS -->
+      <section id="section-notifications" class="section">
+        <div class="card">
+          <h3>SMTP Configuration &amp; Test</h3>
+          <p class="muted" id="smtp-info">Loading SMTP status...</p>
+          <div class="grid-2" style="max-width:560px;">
+            <div><label>Recipient Email</label><input id="test-email-input" type="email" placeholder="elalaouifarouk794@gmail.com" /></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:12px;">
+              <button class="primary" id="btn-test-email" type="button">Send Test Email</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Notification History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time (UTC)</th><th>Event</th><th>Recipient</th><th>Status</th><th>Detail</th></tr></thead>
+              <tbody id="notif-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ACTIVITY LOGS -->
+      <section id="section-logs" class="section">
+        <div class="card">
+          <h3>Activity Logs</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time (UTC)</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
+              <tbody id="logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS -->
+      <section id="section-settings" class="section">
+        <div class="card">
+          <h3>Monitoring &amp; Notification Settings</h3>
+          <form id="settings-form">
+            <div class="grid-2" style="max-width:340px;">
+              <div><label>Check Interval (60–3600s)</label><input id="set-interval" type="number" min="60" max="3600" /></div>
+            </div>
+            <label class="check"><input type="checkbox" id="set-notify-avail" /> Notify on portal status / availability update (deduplicated)</label>
+            <label class="check"><input type="checkbox" id="set-notify-verify" /> Notify when manual verification is required</label>
+            <label class="check"><input type="checkbox" id="set-notify-conf" /> Notify on verified booking confirmation</label>
+            <label class="check"><input type="checkbox" id="set-playwright" /> Allow read-only Playwright check (if installed)</label>
+            <label class="check"><input type="checkbox" id="set-demo" /> Flag checks as demo mode</label>
+            <div class="row" style="margin-top:12px;"><button class="primary" type="submit">Save Settings</button></div>
+          </form>
+        </div>
+      </section>
+    </main>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
     let csrfToken = "";
-    let isRunning = false;
 
-    function notify(msg) {
+    function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = "none"; }, 3800);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 4000);
     }
 
     async function api(url, method = "GET", body = null) {
@@ -255,43 +325,162 @@
       const text = await res.text();
       let data;
       try { data = JSON.parse(text); }
-      catch { throw new Error(`Non-JSON response (HTTP ${res.status})`); }
+      catch { throw new Error(`Expected JSON (HTTP ${res.status}): ${text.slice(0, 120)}`); }
       if (data.csrf_token) csrfToken = data.csrf_token;
-      if (!res.ok || data.ok === false) throw new Error(data.error || "Request failed");
+      if (!res.ok || data.ok === false) throw new Error(data.error || data.message || "Request failed");
       return data;
     }
 
-    async function refresh() {
-      const d = await api("/api/dashboard");
-      csrfToken = d.csrf_token || csrfToken;
-      isRunning = Boolean(d.monitoring && d.monitoring.running);
-      document.getElementById("kpi-state").textContent = isRunning ? "Running" : "Stopped";
-      const latest = d.monitoring && d.monitoring.latest_check;
-      document.getElementById("kpi-status").textContent = latest ? latest.availability_status : "No checks yet";
-      document.getElementById("kpi-time").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "Never";
-      document.getElementById("kpi-smtp").textContent = d.smtp_status && d.smtp_status.configured ? "Configured" : "Env Missing";
-      if (d.profile && d.profile.full_name) {
-        document.getElementById("core-profile").textContent = `Applicant: ${d.profile.full_name}`;
+    function renderRows(tbodyId, rows, formatter) {
+      const el = document.getElementById(tbodyId);
+      if (!rows || !rows.length) {
+        el.innerHTML = '<tr><td colspan="6" class="muted">No records yet.</td></tr>';
+        return;
       }
+      el.innerHTML = rows.map(formatter).join("");
     }
 
+    async function loadDashboard() {
+      const data = await api("/api/dashboard");
+      csrfToken = data.csrf_token || csrfToken;
+
+      const running = Boolean(data.monitoring && data.monitoring.running);
+      document.getElementById("kpi-status").textContent = running ? "Running" : "Stopped";
+
+      const latest = data.monitoring && data.monitoring.latest_check;
+      document.getElementById("kpi-avail").textContent = latest ? latest.availability_status : "No checks yet";
+      document.getElementById("kpi-last-check").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "Never";
+
+      const smtp = data.smtp_status || {};
+      const smtpText = `Host: ${smtp.host}:${smtp.port} · Configured: ${smtp.configured ? "Yes" : "No"} · Recipient: ${smtp.default_recipient}`;
+      document.getElementById("smtp-info").textContent = smtpText;
+      document.getElementById("overview-smtp-status").textContent = `SMTP: ${smtp.configured ? "Configured" : "Missing env vars"} (${smtp.default_recipient || ""})`;
+
+      const p = data.profile || {};
+      document.getElementById("kpi-email").textContent = p.notification_email || smtp.default_recipient || "elalaouifarouk794@gmail.com";
+      document.getElementById("prof-name").value = p.full_name || "";
+      document.getElementById("prof-nie-masked").textContent = `Stored NIE: ${p.nie_masked || "(none)"}`;
+      document.getElementById("prof-nationality").value = p.nationality || "Moroccan";
+      document.getElementById("prof-province").value = p.province || "Salamanca";
+      document.getElementById("prof-procedure").value = p.procedure_name || "";
+      document.getElementById("prof-email").value = p.notification_email || "";
+
+      const defaultEmail = p.notification_email || smtp.default_recipient || "";
+      if (!document.getElementById("quick-email-input").value) document.getElementById("quick-email-input").value = defaultEmail;
+      if (!document.getElementById("test-email-input").value) document.getElementById("test-email-input").value = defaultEmail;
+
+      const s = data.settings || {};
+      document.getElementById("set-interval").value = s.monitor_interval_seconds || "300";
+      document.getElementById("set-notify-avail").checked = s.notify_on_availability === "true";
+      document.getElementById("set-notify-verify").checked = s.notify_on_verification === "true";
+      document.getElementById("set-notify-conf").checked = s.notify_on_confirmation === "true";
+      document.getElementById("set-playwright").checked = s.allow_playwright_check === "true";
+      document.getElementById("set-demo").checked = s.demo_mode_enabled === "true";
+
+      renderRows("confirmations-tbody", data.confirmations, r =>
+        `<tr><td><strong>${r.confirmation_ref}</strong></td><td>${r.appointment_date}</td><td>${r.appointment_time}</td><td>${r.office_location}</td><td>${r.applicant_name}</td></tr>`
+      );
+      renderRows("avail-tbody", data.availability, r =>
+        `<tr><td>${r.checked_at.slice(0,19).replace("T"," ")}</td><td>${r.is_demo ? '<span class="demo-tag">DEMO</span>' : r.source_mode}</td><td>${r.availability_status}</td><td>${r.http_status ?? "-"}</td><td>${r.summary}</td></tr>`
+      );
+      renderRows("notif-tbody", data.notifications, r =>
+        `<tr><td>${r.sent_at.slice(0,19).replace("T"," ")}</td><td>${r.event_type}</td><td>${r.recipient}</td><td>${r.status}</td><td>${r.error_detail || "OK"}</td></tr>`
+      );
+      renderRows("logs-tbody", data.logs, r =>
+        `<tr><td>${r.created_at.slice(0,19).replace("T"," ")}</td><td>${r.level}</td><td>${r.category}</td><td>${r.is_demo ? "[DEMO] " : ""}${r.message}</td></tr>`
+      );
+    }
+
+    async function sendTestEmailFrom(inputId) {
+      const recipient = document.getElementById(inputId).value.trim();
+      const d = await api("/api/notifications/test", "POST", { recipient });
+      showToast(d.message);
+      await loadDashboard();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`section-${btn.dataset.section}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("btn-start").addEventListener("click", async () => {
+      try { await api("/api/monitor/start", "POST"); showToast("Monitoring started."); await loadDashboard(); }
+      catch (e) { showToast(e.message); }
+    });
+    document.getElementById("btn-stop").addEventListener("click", async () => {
+      try { await api("/api/monitor/stop", "POST"); showToast("Monitoring stopped."); await loadDashboard(); }
+      catch (e) { showToast(e.message); }
+    });
     document.getElementById("btn-check").addEventListener("click", async () => {
+      try { const d = await api("/api/monitor/check", "POST", { demo: false }); showToast(d.record.summary); await loadDashboard(); }
+      catch (e) { showToast(e.message); }
+    });
+    document.getElementById("btn-check-demo").addEventListener("click", async () => {
+      try { const d = await api("/api/monitor/check", "POST", { demo: true }); showToast(d.record.summary); await loadDashboard(); }
+      catch (e) { showToast(e.message); }
+    });
+    document.getElementById("btn-quick-test-email").addEventListener("click", () =>
+      sendTestEmailFrom("quick-email-input").catch(e => showToast(e.message))
+    );
+    document.getElementById("btn-test-email").addEventListener("click", () =>
+      sendTestEmailFrom("test-email-input").catch(e => showToast(e.message))
+    );
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
       try {
-        const d = await api("/api/monitor/check", "POST", { demo: false });
-        notify(d.record.summary);
-        await refresh();
-      } catch (e) { notify(e.message); }
+        await api("/api/profile", "PUT", {
+          full_name: document.getElementById("prof-name").value.trim(),
+          nie: document.getElementById("prof-nie").value.trim(),
+          nationality: document.getElementById("prof-nationality").value.trim(),
+          province: document.getElementById("prof-province").value.trim(),
+          procedure_name: document.getElementById("prof-procedure").value.trim(),
+          notification_email: document.getElementById("prof-email").value.trim(),
+        });
+        document.getElementById("prof-nie").value = "";
+        showToast("Profile saved (NIE masked).");
+        await loadDashboard();
+      } catch (err) { showToast(err.message); }
     });
 
-    document.getElementById("btn-toggle").addEventListener("click", async () => {
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
       try {
-        await api(isRunning ? "/api/monitor/stop" : "/api/monitor/start", "POST");
-        notify(isRunning ? "Monitoring stopped." : "Monitoring started.");
-        await refresh();
-      } catch (e) { notify(e.message); }
+        const d = await api("/api/bookings/confirm", "POST", {
+          confirmation_ref: document.getElementById("conf-ref").value.trim(),
+          appointment_date: document.getElementById("conf-date").value.trim(),
+          appointment_time: document.getElementById("conf-time").value.trim(),
+          office_location: document.getElementById("conf-office").value.trim(),
+          applicant_approved: document.getElementById("conf-approved").checked,
+          verified_officially: document.getElementById("conf-verified").checked,
+        });
+        showToast(`Saved ${d.confirmation_ref}. Email: ${d.email_message}`);
+        e.target.reset();
+        await loadDashboard();
+      } catch (err) { showToast(err.message); }
     });
 
-    refresh().catch(e => notify(e.message));
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/settings", "PUT", {
+          monitor_interval_seconds: Number(document.getElementById("set-interval").value),
+          notify_on_availability: document.getElementById("set-notify-avail").checked,
+          notify_on_verification: document.getElementById("set-notify-verify").checked,
+          notify_on_confirmation: document.getElementById("set-notify-conf").checked,
+          allow_playwright_check: document.getElementById("set-playwright").checked,
+          demo_mode_enabled: document.getElementById("set-demo").checked,
+        });
+        showToast("Settings saved.");
+        await loadDashboard();
+      } catch (err) { showToast(err.message); }
+    });
+
+    loadDashboard().catch(e => showToast(e.message));
   </script>
 </body>
 </html>

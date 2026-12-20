@@ -1,288 +1,401 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Salamanca Cita Monitor AI</title>
+  <title>SALAMANCA CITA MONITOR AI — Editorial Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-navy: #070d1a;
-      --bg-panel: rgba(15, 25, 48, 0.78);
-      --bg-card: rgba(19, 33, 63, 0.68);
-      --border: rgba(56, 189, 248, 0.24);
-      --accent: #38bdf8;
-      --accent-strong: #0284c7;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --paper: #faf6f0;
+      --paper-elev: #ffffff;
+      --sand: #efe7dc;
+      --ink: #171412;
+      --ink-soft: #5c534b;
+      --rule: #d9cfc2;
+      --hermes: #f37021;
+      --hermes-deep: #c9530c;
+      --hermes-tint: rgba(243, 112, 33, 0.10);
+      --ok: #1b6b4a;
+      --warn: #a65c00;
+      --err: #a62626;
+      --radius: 2px;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top left, #0f254f 0%, var(--bg-navy) 55%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .app { display: flex; min-height: 100vh; }
-    .sidebar {
-      width: 255px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      border-left: 1px solid var(--border);
-      padding: 20px 14px;
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Editorial Ribbon */
+    .ribbon {
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 9px 28px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .brand { padding: 8px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-    .brand h1 { font-size: 1rem; margin: 0; color: #fff; letter-spacing: 0.3px; }
-    .brand p { font-size: 0.76rem; color: var(--accent); margin: 4px 0 0; }
-    .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      text-align: right;
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: 0.2s ease;
-    }
-    .nav-btn:hover { color: #fff; background: rgba(56, 189, 248, 0.12); }
-    .nav-btn.active {
-      color: #fff;
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--border);
-    }
-    .main { flex: 1; padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
-    .topbar {
-      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
-      margin-bottom: 20px;
-    }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border);
-      background: rgba(15, 25, 48, 0.85);
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .card {
-      background: var(--bg-card);
+    .ribbon-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hermes); display: inline-block; margin-right: 8px; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(250, 246, 240, 0.92);
       backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
     }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
-    .kpi { font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 6px; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-      color: #03111f; border: none; border-radius: 10px; padding: 10px 16px;
-      font-weight: 600; cursor: pointer; transition: 0.2s;
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.55rem; font-weight: 700; letter-spacing: 0.12em; line-height: 1; }
+    .brand-sub { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--hermes-deep); margin-top: 4px; font-weight: 600; }
+
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--ink-soft);
+      font-size: 0.76rem; letter-spacing: 0.11em; text-transform: uppercase;
+      padding: 9px 13px; cursor: pointer; font-weight: 600; transition: 0.18s ease;
     }
-    button.secondary {
-      background: rgba(56, 189, 248, 0.14); color: #fff; border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 14px; cursor: pointer;
+    .nav-btn:hover { color: var(--ink); border-bottom-color: var(--hermes); }
+    .nav-btn.active { color: var(--ink); border-bottom: 2px solid var(--hermes); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .portal-link {
+      border: 1px solid var(--ink); padding: 9px 15px; font-size: 0.74rem;
+      letter-spacing: 0.13em; text-transform: uppercase; font-weight: 600; transition: 0.18s ease;
     }
-    button.danger {
-      background: rgba(239, 68, 68, 0.18); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 10px; padding: 10px 14px; cursor: pointer;
+    .portal-link:hover { background: var(--hermes); border-color: var(--hermes); color: #fff; }
+
+    /* Hero Strip */
+    .hero {
+      max-width: 1280px; margin: 0 auto; padding: 44px 28px 28px;
+      border-bottom: 1px solid var(--rule);
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end;
     }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(7, 13, 26, 0.78); color: #fff;
-      margin-bottom: 12px;
-    }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.15); text-align: right; }
-    th { color: var(--accent); font-weight: 600; }
+    .eyebrow { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--hermes-deep); font-weight: 700; margin-bottom: 10px; }
+    .hero h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 600; line-height: 1.05; margin: 0 0 12px; letter-spacing: 0.02em; }
+    .hero p { color: var(--ink-soft); margin: 0; max-width: 60ch; line-height: 1.65; font-size: 0.94rem; }
+    .hero-meta { border-left: 2px solid var(--hermes); padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 0.82rem; border-bottom: 1px dashed var(--rule); padding-bottom: 6px; }
+    .meta-label { color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7rem; }
+
+    /* Main Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 32px 28px 72px; }
     .section { display: none; }
     .section.active { display: block; }
-    .toast {
-      position: fixed; left: 20px; bottom: 20px; background: #0f254f; color: #fff;
-      border: 1px solid var(--accent); padding: 12px 16px; border-radius: 10px;
-      display: none; z-index: 999; max-width: 420px;
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--rule); background: var(--paper-elev); margin-bottom: 28px; }
+    .kpi-cell { padding: 22px; border-right: 1px solid var(--rule); }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label { font-size: 0.69rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
+    .kpi-val { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.9rem; font-weight: 700; margin-top: 6px; color: var(--ink); line-height: 1.1; }
+    .kpi-sub { font-size: 0.76rem; color: var(--hermes-deep); margin-top: 6px; }
+
+    /* Panels */
+    .panel { background: var(--paper-elev); border: 1px solid var(--rule); padding: 28px; margin-bottom: 24px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin-bottom: 20px; }
+    .panel-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.55rem; font-weight: 600; margin: 0; }
+    .panel-tag { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+
+    /* Workflow Steps */
+    .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .step { border: 1px solid var(--rule); padding: 14px; background: var(--paper); }
+    .step-num { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.4rem; color: var(--hermes); font-weight: 700; }
+    .step-txt { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.45; margin-top: 4px; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    label { display: block; font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="email"], input[type="number"] {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--rule); background: var(--paper);
+      color: var(--ink); font-family: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.15s;
     }
-    .demo-tag { color: var(--warn); font-weight: 600; }
-    @media (max-width: 820px) {
-      .app { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-left: none; border-bottom: 1px solid var(--border); }
-      .brand { display: none; }
-      .nav-btn { white-space: nowrap; }
+    input:focus { border-color: var(--hermes); }
+    .check-row { display: flex; align-items: center; gap: 9px; margin: 10px 0; font-size: 0.86rem; color: var(--ink); }
+    .check-row input { width: auto; margin: 0; accent-color: var(--hermes); }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    button.btn-hermes {
+      background: var(--hermes); color: #fff; border: 1px solid var(--hermes);
+      padding: 11px 20px; font-size: 0.76rem; letter-spacing: 0.15em; text-transform: uppercase;
+      font-weight: 700; cursor: pointer; transition: 0.18s ease;
+    }
+    button.btn-hermes:hover { background: var(--hermes-deep); border-color: var(--hermes-deep); }
+    button.btn-outline {
+      background: transparent; color: var(--ink); border: 1px solid var(--ink);
+      padding: 11px 18px; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase;
+      font-weight: 600; cursor: pointer; transition: 0.18s ease;
+    }
+    button.btn-outline:hover { background: var(--sand); }
+    button.btn-danger {
+      background: transparent; color: var(--err); border: 1px solid var(--err);
+      padding: 11px 18px; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase;
+      font-weight: 700; cursor: pointer;
+    }
+    button.btn-danger:hover { background: rgba(166, 38, 38, 0.08); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; font-size: 0.69rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--ink); padding: 10px 10px; }
+    td { padding: 12px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .demo-pill { display: inline-block; background: var(--hermes-tint); color: var(--hermes-deep); border: 1px solid var(--hermes); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; padding: 2px 7px; text-transform: uppercase; }
+    .muted { color: var(--ink-soft); font-size: 0.86rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 100;
+      background: var(--ink); color: var(--paper); border-left: 4px solid var(--hermes);
+      padding: 14px 18px; font-size: 0.85rem; max-width: 400px; display: none;
+      box-shadow: 0 12px 30px rgba(23, 20, 18, 0.22);
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header { padding: 14px 16px; }
+      .container { padding: 20px 16px 56px; }
+      .kpi-grid, .steps { grid-template-columns: 1fr; }
+      .kpi-cell { border-right: none; border-bottom: 1px solid var(--rule); }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand">
-        <h1>SALAMANCA CITA AI</h1>
-        <p>TOMA DE HUELLAS</p>
+  <div class="ribbon">
+    <div><span class="ribbon-dot"></span>SALAMANCA CITA MONITOR AI — ASSISTED MONITORING EDITION</div>
+    <div id="ribbon-status">SYSTEM: INITIALIZING</div>
+  </div>
+
+  <header class="header">
+    <div class="brand">
+      <span class="brand-title">SALAMANCA</span>
+      <span class="brand-sub">Cita Monitor Atelier</span>
+    </div>
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-btn active" data-section="overview">Overview</button>
+      <button class="nav-btn" data-section="profile">Applicant</button>
+      <button class="nav-btn" data-section="monitoring">Monitoring</button>
+      <button class="nav-btn" data-section="notifications">Notifications</button>
+      <button class="nav-btn" data-section="logs">Logs</button>
+      <button class="nav-btn" data-section="settings">Settings</button>
+    </nav>
+    <div class="header-actions">
+      <a class="portal-link" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">Official Portal</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Policia · Toma de Huellas · Salamanca</div>
+      <h1>Editorial precision for official appointment monitoring.</h1>
+      <p>Compliant assisted monitoring with zero CAPTCHA or queue bypasses, masked NIE storage, deduplicated Gmail SMTP alerts, and manual applicant-approved booking confirmation.</p>
+    </div>
+    <div class="hero-meta">
+      <div class="meta-row"><span class="meta-label">Province</span><strong>Salamanca, Spain</strong></div>
+      <div class="meta-row"><span class="meta-label">Procedure</span><strong>TOMA DE HUELLAS</strong></div>
+      <div class="meta-row"><span class="meta-label">Alert Recipient</span><strong id="hero-email">elalaouifarouk794@gmail.com</strong></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- 1. OVERVIEW -->
+    <section id="section-overview" class="section active">
+      <div class="kpi-grid">
+        <div class="kpi-cell">
+          <div class="kpi-label">Monitoring State</div>
+          <div class="kpi-val" id="kpi-status">Stopped</div>
+          <div class="kpi-sub">Safe HTTP / Read-Only</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Latest Check</div>
+          <div class="kpi-val" id="kpi-avail" style="font-size:1.25rem;">Pending</div>
+          <div class="kpi-sub">No invented availability</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Last Checked (UTC)</div>
+          <div class="kpi-val" id="kpi-last-check" style="font-size:1.25rem;">Never</div>
+          <div class="kpi-sub">SQLite persisted</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">SMTP Relay</div>
+          <div class="kpi-val" id="kpi-smtp">Checking</div>
+          <div class="kpi-sub">Environment secrets</div>
+        </div>
       </div>
-      <button class="nav-btn active" data-section="overview">1. نظرة عامة</button>
-      <button class="nav-btn" data-section="profile">2. ملف المتقدم</button>
-      <button class="nav-btn" data-section="monitoring">3. مراقبة المواعيد</button>
-      <button class="nav-btn" data-section="notifications">4. إشعارات البريد</button>
-      <button class="nav-btn" data-section="logs">5. سجل النشاط</button>
-      <button class="nav-btn" data-section="settings">6. الإعدادات</button>
-    </aside>
 
-    <main class="main">
-      <div class="topbar">
-        <div>
-          <h2 style="margin:0;">Salamanca Cita Monitor AI</h2>
-          <div class="muted">مراقبة مساعِدة فقط — التحقق البشري والطوابير وتأكيد الحجز يدوياً.</div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Assisted Booking Workflow</h2>
+          <span class="panel-tag">Manual Verification Required</span>
         </div>
-        <div class="row">
-          <span class="badge" id="monitor-badge">الحالة: جاري التحميل...</span>
-          <a class="badge" style="color:var(--accent);text-decoration:none;" href="https://sede.administracionespublicas.gob.es/icpplus/index.html" target="_blank" rel="noopener noreferrer">فتح البوابة الرسمية</a>
+        <div class="steps">
+          <div class="step"><div class="step-num">01</div><div class="step-txt">Open the official ICPPlus portal and select Salamanca.</div></div>
+          <div class="step"><div class="step-num">02</div><div class="step-txt">Choose POLICIA – TOMA DE HUELLAS.</div></div>
+          <div class="step"><div class="step-num">03</div><div class="step-txt">Complete CAPTCHA and queue checks manually.</div></div>
+          <div class="step"><div class="step-num">04</div><div class="step-txt">Review slot details and approve submission yourself.</div></div>
+          <div class="step"><div class="step-num">05</div><div class="step-txt">Record the verified confirmation reference below.</div></div>
         </div>
+
+        <form id="booking-form">
+          <div class="form-grid">
+            <div><label>Confirmation Reference</label><input id="conf-ref" placeholder="SAL-2026-98412" required /></div>
+            <div><label>Appointment Date (YYYY-MM-DD)</label><input id="conf-date" placeholder="2026-12-28" required /></div>
+            <div><label>Appointment Time (HH:MM)</label><input id="conf-time" placeholder="10:30" required /></div>
+            <div><label>Office Location</label><input id="conf-office" value="Comisaria de Salamanca" required /></div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="conf-approved" required /> I explicitly approved this appointment booking.</label>
+          <label class="check-row"><input type="checkbox" id="conf-verified" required /> Official portal confirmed this booking reference.</label>
+          <div class="btn-row">
+            <button class="btn-hermes" type="submit">Save Verified Confirmation</button>
+          </div>
+        </form>
       </div>
 
-      <!-- 1. OVERVIEW -->
-      <section id="section-overview" class="section active">
-        <div class="grid">
-          <div class="card">
-            <div class="muted">حالة المراقبة</div>
-            <div class="kpi" id="kpi-status">متوقف</div>
-          </div>
-          <div class="card">
-            <div class="muted">آخر حالة للتوفر</div>
-            <div class="kpi" id="kpi-avail">بانتظار الفحص</div>
-          </div>
-          <div class="card">
-            <div class="muted">آخر فحص (UTC)</div>
-            <div class="kpi" id="kpi-last-check" style="font-size:1rem;">أبداً</div>
-          </div>
-          <div class="card">
-            <div class="muted">إشعارات SMTP</div>
-            <div class="kpi" id="kpi-smtp">جاري الفحص</div>
-          </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Verified Booking Confirmations</h2>
+          <span class="panel-tag">Official Records</span>
         </div>
-
-        <div class="card">
-          <h3>سير عمل الحجز الآمن</h3>
-          <ol class="muted" style="line-height:1.8;">
-            <li>افتح البوابة الرسمية (<code>icpplus/index.html</code>) واختر المقاطعة: <strong>Salamanca</strong>.</li>
-            <li>اختر الإجراء: <strong>POLICIA – TOMA DE HUELLAS (EXPEDICIÓN DE TARJETA)</strong>.</li>
-            <li>أكمل أي تحقق أمني أو بشري يدوياً (بدون أي تجاوز).</li>
-            <li>راجع المواعيد المتاحة وأكد الحجز يدوياً بموافقتك الصريحة.</li>
-            <li>سجّل مرجع التأكيد الرسمي هنا فقط بعد تأكيد البوابة.</li>
-          </ol>
-          <form id="booking-form">
-            <div class="grid">
-              <div><label>مرجع التأكيد</label><input id="conf-ref" placeholder="مثال: SAL-2026-98412" required /></div>
-              <div><label>تاريخ الموعد (YYYY-MM-DD)</label><input id="conf-date" placeholder="2026-12-28" required /></div>
-              <div><label>وقت الموعد (HH:MM)</label><input id="conf-time" placeholder="10:30" required /></div>
-              <div><label>المكتب</label><input id="conf-office" value="Comisaria de Salamanca" required /></div>
-            </div>
-            <label><input type="checkbox" id="conf-approved" style="width:auto;margin-left:6px;" required /> أوافق صراحةً على هذا الموعد.</label>
-            <label><input type="checkbox" id="conf-verified" style="width:auto;margin-left:6px;" required /> أكدت البوابة الرسمية هذا المرجع.</label>
-            <button class="primary" type="submit">حفظ تأكيد الحجز الموثق</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h3>التأكيدات الموثقة</h3>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>المرجع</th><th>التاريخ</th><th>الوقت</th><th>المكتب</th><th>المتقدم</th></tr></thead>
+            <thead><tr><th>Reference</th><th>Date</th><th>Time</th><th>Office</th><th>Applicant</th></tr></thead>
             <tbody id="confirmations-tbody"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 2. APPLICANT PROFILE -->
-      <section id="section-profile" class="section">
-        <div class="card">
-          <h3>ملف المتقدم (لا يتم حفظ رقم NIE الخام)</h3>
-          <form id="profile-form">
-            <label>الاسم الكامل</label><input id="prof-name" required />
-            <label>رقم NIE (اختياري — يُخفى جزئياً؛ اتركه فارغاً للإبقاء على الحالي)</label><input id="prof-nie" placeholder="X1234567A" />
-            <div class="muted" id="prof-nie-masked" style="margin-bottom:10px;">NIE المحفوظ: (لا يوجد)</div>
-            <label>الجنسية</label><input id="prof-nationality" required />
-            <label>المقاطعة</label><input id="prof-province" required />
-            <label>الإجراء</label><input id="prof-procedure" required />
-            <label>البريد الإلكتروني للإشعارات</label><input id="prof-email" type="email" required />
-            <button class="primary" type="submit">حفظ الملف</button>
-          </form>
+    <!-- 2. APPLICANT PROFILE -->
+    <section id="section-profile" class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Applicant Profile</h2>
+          <span class="panel-tag">Raw NIE Never Persisted</span>
         </div>
-      </section>
-
-      <!-- 3. APPOINTMENT MONITORING -->
-      <section id="section-monitoring" class="section">
-        <div class="card">
-          <h3>التحكم في المراقبة</h3>
-          <div class="row" style="margin-bottom:14px;">
-            <button class="primary" id="btn-start">بدء المراقبة</button>
-            <button class="danger" id="btn-stop">إيقاف المراقبة</button>
-            <button class="secondary" id="btn-check">فحص يدوي (حقيقي)</button>
-            <button class="secondary" id="btn-check-demo">فحص تجريبي (DEMO)</button>
+        <form id="profile-form">
+          <div class="form-grid">
+            <div><label>Full Name</label><input id="prof-name" required /></div>
+            <div><label>NIE (Optional — Masked on Save)</label><input id="prof-nie" placeholder="X1234567A" /></div>
+            <div><label>Nationality</label><input id="prof-nationality" required /></div>
+            <div><label>Province</label><input id="prof-province" required /></div>
+            <div><label>Procedure</label><input id="prof-procedure" required /></div>
+            <div><label>Notification Email</label><input id="prof-email" type="email" required /></div>
           </div>
-          <div class="muted">تنبيه: الفحوصات التجريبية موسومة بـ DEMO ولا ترسل تنبيهات حقيقية.</div>
+          <div class="muted" id="prof-nie-masked" style="margin-top:8px;">Stored NIE: (none)</div>
+          <div class="btn-row"><button class="btn-hermes" type="submit">Save Applicant Profile</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. APPOINTMENT MONITORING -->
+    <section id="section-monitoring" class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Monitoring Controls</h2>
+          <span class="panel-tag">Compliant Access Only</span>
         </div>
-        <div class="card">
-          <h3>سجل الفحوصات</h3>
+        <p class="muted">Demo checks are explicitly flagged as non-real UI simulations and never trigger real availability alerts.</p>
+        <div class="btn-row">
+          <button class="btn-hermes" id="btn-start">Start Monitoring</button>
+          <button class="btn-danger" id="btn-stop">Stop Monitoring</button>
+          <button class="btn-outline" id="btn-check">Manual Check (Real)</button>
+          <button class="btn-outline" id="btn-check-demo">Manual Check (Demo)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Availability Records</h2>
+          <span class="panel-tag">Audit Trail</span>
+        </div>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>الوقت (UTC)</th><th>الوضع</th><th>الحالة</th><th>HTTP</th><th>الملخص</th></tr></thead>
+            <thead><tr><th>Timestamp (UTC)</th><th>Mode</th><th>Status</th><th>HTTP</th><th>Summary</th></tr></thead>
             <tbody id="avail-tbody"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 4. EMAIL NOTIFICATIONS -->
-      <section id="section-notifications" class="section">
-        <div class="card">
-          <h3>إشعارات البريد SMTP</h3>
-          <p class="muted" id="smtp-info">جاري تحميل حالة SMTP...</p>
-          <div class="row">
-            <input id="test-email-input" type="email" placeholder="elalaouifarouk794@gmail.com" style="max-width:340px;margin-bottom:0;" />
-            <button class="primary" id="btn-test-email">إرسال بريد تجريبي</button>
-          </div>
+    <!-- 4. EMAIL NOTIFICATIONS -->
+    <section id="section-notifications" class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Gmail SMTP Dispatch</h2>
+          <span class="panel-tag">Deduplicated Alerts</span>
         </div>
-        <div class="card">
-          <h3>سجل الإشعارات</h3>
+        <p class="muted" id="smtp-info">Loading SMTP configuration...</p>
+        <div class="form-grid" style="max-width:540px;">
+          <div><label>Recipient Email</label><input id="test-email-input" type="email" placeholder="elalaouifarouk794@gmail.com" /></div>
+        </div>
+        <div class="btn-row"><button class="btn-hermes" id="btn-test-email">Send Test Email</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Notification History</h2>
+          <span class="panel-tag">Delivery Log</span>
+        </div>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>الوقت (UTC)</th><th>الحدث</th><th>المستلم</th><th>الحالة</th><th>التفاصيل</th></tr></thead>
+            <thead><tr><th>Timestamp (UTC)</th><th>Event</th><th>Recipient</th><th>Status</th><th>Detail</th></tr></thead>
             <tbody id="notif-tbody"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 5. ACTIVITY LOGS -->
-      <section id="section-logs" class="section">
-        <div class="card">
-          <h3>سجل النشاط</h3>
+    <!-- 5. ACTIVITY LOGS -->
+    <section id="section-logs" class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Activity Logs</h2>
+          <span class="panel-tag">System Events</span>
+        </div>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>الوقت (UTC)</th><th>المستوى</th><th>التصنيف</th><th>الرسالة</th></tr></thead>
+            <thead><tr><th>Timestamp (UTC)</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
             <tbody id="logs-tbody"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 6. SETTINGS -->
-      <section id="section-settings" class="section">
-        <div class="card">
-          <h3>إعدادات المراقبة والإشعارات</h3>
-          <form id="settings-form">
-            <label>الفترة الزمنية للفحص (ثانية، 60–3600)</label>
-            <input id="set-interval" type="number" min="60" max="3600" />
-            <label><input type="checkbox" id="set-notify-avail" style="width:auto;margin-left:6px;" /> إشعار عند تحديث الحالة (بدون تكرار)</label>
-            <label><input type="checkbox" id="set-notify-verify" style="width:auto;margin-left:6px;" /> إشعار عند طلب التحقق اليدوي</label>
-            <label><input type="checkbox" id="set-notify-conf" style="width:auto;margin-left:6px;" /> إشعار عند تأكيد الحجز الموثق</label>
-            <label><input type="checkbox" id="set-playwright" style="width:auto;margin-left:6px;" /> السماح بفحص Playwright للقراءة فقط</label>
-            <label><input type="checkbox" id="set-demo" style="width:auto;margin-left:6px;" /> وسم الفحوصات كوضع تجريبي</label>
-            <button class="primary" type="submit">حفظ الإعدادات</button>
-          </form>
+    <!-- 6. SETTINGS -->
+    <section id="section-settings" class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Preferences &amp; Guardrails</h2>
+          <span class="panel-tag">Persisted Settings</span>
         </div>
-      </section>
-    </main>
-  </div>
+        <form id="settings-form">
+          <div class="form-grid" style="max-width:320px;">
+            <div><label>Check Interval (60–3600s)</label><input id="set-interval" type="number" min="60" max="3600" /></div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="set-notify-avail" /> Notify on portal status / availability updates (deduplicated)</label>
+          <label class="check-row"><input type="checkbox" id="set-notify-verify" /> Notify when manual security verification is required</label>
+          <label class="check-row"><input type="checkbox" id="set-notify-conf" /> Notify on verified booking confirmation</label>
+          <label class="check-row"><input type="checkbox" id="set-playwright" /> Allow read-only Playwright navigation check (if installed)</label>
+          <label class="check-row"><input type="checkbox" id="set-demo" /> Flag checks as demo mode</label>
+          <div class="btn-row"><button class="btn-hermes" type="submit">Save Settings</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
 
   <div class="toast" id="toast"></div>
 
@@ -315,12 +428,12 @@
       try {
         data = JSON.parse(text);
       } catch {
-        throw new Error(`استجابة غير JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
+        throw new Error(`Expected JSON (HTTP ${res.status}): ${text.slice(0, 120)}`);
       }
 
       if (data.csrf_token) csrfToken = data.csrf_token;
       if (!res.ok || data.ok === false) {
-        throw new Error(data.error || data.message || "فشل الطلب");
+        throw new Error(data.error || data.message || "Request failed");
       }
       return data;
     }
@@ -328,7 +441,7 @@
     function renderRows(tbodyId, rows, formatter) {
       const el = document.getElementById(tbodyId);
       if (!rows || !rows.length) {
-        el.innerHTML = '<tr><td colspan="6" class="muted">لا توجد سجلات بعد.</td></tr>';
+        el.innerHTML = '<tr><td colspan="6" class="muted">No records yet.</td></tr>';
         return;
       }
       el.innerHTML = rows.map(formatter).join("");
@@ -339,23 +452,24 @@
       csrfToken = data.csrf_token || csrfToken;
 
       const running = Boolean(data.monitoring && data.monitoring.running);
-      document.getElementById("kpi-status").textContent = running ? "نشط" : "متوقف";
-      document.getElementById("monitor-badge").textContent = `المراقبة: ${running ? "نشطة" : "متوقفة"}`;
+      document.getElementById("kpi-status").textContent = running ? "Running" : "Stopped";
+      document.getElementById("ribbon-status").textContent = running ? "MONITOR: ACTIVE" : "MONITOR: STANDBY";
 
       const latest = data.monitoring && data.monitoring.latest_check;
-      document.getElementById("kpi-avail").textContent = latest ? latest.availability_status : "لا يوجد فحص";
-      document.getElementById("kpi-last-check").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "أبداً";
-      document.getElementById("kpi-smtp").textContent = data.smtp_status.configured ? "مفعّل" : "ناقص في البيئة";
+      document.getElementById("kpi-avail").textContent = latest ? latest.availability_status : "No checks yet";
+      document.getElementById("kpi-last-check").textContent = latest ? latest.checked_at.slice(0, 19).replace("T", " ") : "Never";
+      document.getElementById("kpi-smtp").textContent = data.smtp_status.configured ? "Ready" : "Env Missing";
       document.getElementById("smtp-info").textContent =
-        `المضيف: ${data.smtp_status.host}:${data.smtp_status.port} | مفعّل: ${data.smtp_status.configured ? "نعم" : "لا"} | المستلم الافتراضي: ${data.smtp_status.default_recipient}`;
+        `Host: ${data.smtp_status.host}:${data.smtp_status.port} · Configured: ${data.smtp_status.configured ? "Yes" : "No"} · Recipient: ${data.smtp_status.default_recipient}`;
 
       const p = data.profile || {};
       document.getElementById("prof-name").value = p.full_name || "";
-      document.getElementById("prof-nie-masked").textContent = `NIE المحفوظ: ${p.nie_masked || "(لا يوجد)"}`;
+      document.getElementById("prof-nie-masked").textContent = `Stored NIE: ${p.nie_masked || "(none)"}`;
       document.getElementById("prof-nationality").value = p.nationality || "Moroccan";
       document.getElementById("prof-province").value = p.province || "Salamanca";
       document.getElementById("prof-procedure").value = p.procedure_name || "";
       document.getElementById("prof-email").value = p.notification_email || "";
+      document.getElementById("hero-email").textContent = p.notification_email || "elalaouifarouk794@gmail.com";
       if (!document.getElementById("test-email-input").value) {
         document.getElementById("test-email-input").value = p.notification_email || "";
       }
@@ -369,10 +483,10 @@
       document.getElementById("set-demo").checked = s.demo_mode_enabled === "true";
 
       renderRows("confirmations-tbody", data.confirmations, r =>
-        `<tr><td>${r.confirmation_ref}</td><td>${r.appointment_date}</td><td>${r.appointment_time}</td><td>${r.office_location}</td><td>${r.applicant_name}</td></tr>`
+        `<tr><td><strong>${r.confirmation_ref}</strong></td><td>${r.appointment_date}</td><td>${r.appointment_time}</td><td>${r.office_location}</td><td>${r.applicant_name}</td></tr>`
       );
       renderRows("avail-tbody", data.availability, r =>
-        `<tr><td>${r.checked_at.slice(0,19).replace("T"," ")}</td><td>${r.is_demo ? '<span class="demo-tag">DEMO</span>' : r.source_mode}</td><td>${r.availability_status}</td><td>${r.http_status ?? "-"}</td><td>${r.summary}</td></tr>`
+        `<tr><td>${r.checked_at.slice(0,19).replace("T"," ")}</td><td>${r.is_demo ? '<span class="demo-pill">DEMO</span>' : r.source_mode}</td><td>${r.availability_status}</td><td>${r.http_status ?? "-"}</td><td>${r.summary}</td></tr>`
       );
       renderRows("notif-tbody", data.notifications, r =>
         `<tr><td>${r.sent_at.slice(0,19).replace("T"," ")}</td><td>${r.event_type}</td><td>${r.recipient}</td><td>${r.status}</td><td>${r.error_detail || "OK"}</td></tr>`
@@ -392,11 +506,11 @@
     });
 
     document.getElementById("btn-start").addEventListener("click", async () => {
-      try { await api("/api/monitor/start", "POST"); showToast("تم بدء المراقبة."); await loadDashboard(); }
+      try { await api("/api/monitor/start", "POST"); showToast("Monitoring started."); await loadDashboard(); }
       catch (e) { showToast(e.message); }
     });
     document.getElementById("btn-stop").addEventListener("click", async () => {
-      try { await api("/api/monitor/stop", "POST"); showToast("تم إيقاف المراقبة."); await loadDashboard(); }
+      try { await api("/api/monitor/stop", "POST"); showToast("Monitoring stopped."); await loadDashboard(); }
       catch (e) { showToast(e.message); }
     });
     document.getElementById("btn-check").addEventListener("click", async () => {
@@ -427,7 +541,7 @@
           notification_email: document.getElementById("prof-email").value.trim(),
         });
         document.getElementById("prof-nie").value = "";
-        showToast("تم حفظ الملف (NIE مخفي جزئياً).");
+        showToast("Applicant profile saved (NIE masked).");
         await loadDashboard();
       } catch (err) { showToast(err.message); }
     });
@@ -443,7 +557,7 @@
           applicant_approved: document.getElementById("conf-approved").checked,
           verified_officially: document.getElementById("conf-verified").checked,
         });
-        showToast(`تم حفظ ${d.confirmation_ref}. البريد: ${d.email_message}`);
+        showToast(`Saved ${d.confirmation_ref}. Email: ${d.email_message}`);
         e.target.reset();
         await loadDashboard();
       } catch (err) { showToast(err.message); }
@@ -460,7 +574,7 @@
           allow_playwright_check: document.getElementById("set-playwright").checked,
           demo_mode_enabled: document.getElementById("set-demo").checked,
         });
-        showToast("تم حفظ الإعدادات.");
+        showToast("Settings saved.");
         await loadDashboard();
       } catch (err) { showToast(err.message); }
     });

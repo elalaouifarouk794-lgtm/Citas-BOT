@@ -4,7 +4,7 @@ import secrets
 import time
 from collections import defaultdict, deque
 from functools import wraps
-from typing import Any, Callable, Dict
+from typing import Callable, Dict
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, make_response, request, send_from_directory, session
@@ -34,7 +34,6 @@ app.config["SESSION_COOKIE_SECURE"] = os.environ.get("FLASK_ENV", "production").
 
 init_db()
 
-# Simple in-memory per-IP rate limiter
 _RATE_BUCKETS: Dict[str, deque] = defaultdict(deque)
 
 
@@ -91,7 +90,8 @@ def add_security_headers(response):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline'; "
-        "style-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data:; "
         "connect-src 'self'; "
         "frame-ancestors 'none';"
@@ -292,7 +292,6 @@ def notifications_test():
 @rate_limited
 @require_csrf
 def confirm_booking():
-    """Records an explicitly applicant-approved, officially confirmed appointment reference."""
     data = request.get_json(silent=True) or {}
     applicant_approved = bool(data.get("applicant_approved"))
     verified_officially = bool(data.get("verified_officially"))
